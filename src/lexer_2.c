@@ -24,46 +24,36 @@ void	lexer_end_read_token(t_lexer *lexer)
 	}
 }
 
-/* printf("DEBUG: lexer_expand\n");
-** printf("DEBUG: stripped: %s\n", stripped);
-** printf("DEBUG: ft_strlen(stripped): %zu\n", ft_strlen(stripped));
-** if (!ft_strlen(stripped))
-** {
-** 	free(token->data);
-** 	if (token == previous)
-** 	{
-** 		token = token->next;
-** 		free(previous);
-** 		previous = token;
-** 	}
-** 	else
-** 	{
-** 		previous->next = token->next;
-** 		free(token);
-** 		token = previous->next;
-** 	}
-** 	continue ;
-** }
-*/
-
-void	lexer_expand(t_token *token, t_app *self)
+static t_bool	is_dropped(char *raw, char *word)
 {
-	char	*expanded;
-	char	*stripped;
-	t_token	*previous;
+	return (word && !*word && !ft_strchr(raw, LEXICAL_QUOTE)
+		&& !ft_strchr(raw, LEXICAL_DQUOTE));
+}
 
-	previous = token;
-	while (token)
+/* Unquoted words that expand to nothing are removed, like in bash */
+void	lexer_expand(t_token **token, t_app *self)
+{
+	char	*word;
+	t_token	*dropped;
+	t_bool	drop;
+
+	while (*token)
 	{
-		if (token->type == LEXICAL_DEFAULT)
+		if ((*token)->type == LEXICAL_DEFAULT)
 		{
-			expanded = get_expanded(token->data, self);
-			stripped = get_stripped(expanded);
-			free(expanded);
-			free(token->data);
-			token->data = stripped;
+			word = get_word((*token)->data, self);
+			drop = is_dropped((*token)->data, word);
+			free((*token)->data);
+			(*token)->data = word;
+			if (drop)
+			{
+				dropped = *token;
+				*token = dropped->next;
+				free(dropped->data);
+				free(dropped);
+				continue ;
+			}
 		}
-		previous = token;
-		token = token->next;
+		token = &(*token)->next;
 	}
 }

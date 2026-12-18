@@ -33,7 +33,7 @@ static void	execute_redirect_command(t_astree *node, t_executor *executor)
 	execute_redirect_command(node->left, executor);
 }
 
-static void	execute_command_line(t_astree *node, t_executor executor,
+void	execute_command_line(t_astree *node, t_executor executor,
 	t_app *self)
 {
 	if (!node)
@@ -50,46 +50,11 @@ static void	execute_command_line(t_astree *node, t_executor executor,
 		execute_simple_command(node, executor, self);
 }
 
-static void	execute_pipeline_close(int read_fd, int write_fd,
-	t_astree *node, t_app *self)
-{
-	close(write_fd);
-	execute_command_line(node, (t_executor){TRUE, FALSE, read_fd, 0, 0, 0},
-		self);
-	close(read_fd);
-}
-
-static void	execute_pipeline(t_astree *pipe_node, t_app *self)
-{
-	int			pipe_fd[2];
-	int			read_fd;
-	int			write_fd;
-	t_astree	*node;
-
-	pipe(pipe_fd);
-	read_fd = pipe_fd[0];
-	write_fd = pipe_fd[1];
-	execute_command_line(pipe_node->left,
-		(t_executor){FALSE, TRUE, 0, write_fd, 0, 0}, self);
-	node = pipe_node->right;
-	while (node && node->type == NODE_PIPE)
-	{
-		close(write_fd);
-		pipe(pipe_fd);
-		write_fd = pipe_fd[1];
-		execute_command_line(node->left,
-			(t_executor){TRUE, TRUE, read_fd, write_fd, 0, 0}, self);
-		close(read_fd);
-		read_fd = pipe_fd[0];
-		node = node->right;
-	}
-	execute_pipeline_close(pipe_fd[0], write_fd, node, self);
-}
-
 void	execute_tree(t_astree *node, t_app *self)
 {
 	if (!node)
 		return ;
+	heredoc_collect(node, self);
 	if (node->type == NODE_PIPE)
 		execute_pipeline(node, self);
 	else

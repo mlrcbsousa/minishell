@@ -26,7 +26,7 @@ t_astree	*redirect_command_a(t_parser *parser)
 		return (NULL);
 	}
 	redirect_node = redirect_command(parser);
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_REDIRECT_IN);
 	astree_set_data(result, filename);
 	astree_add_branches(result, redirect_node, NULL);
@@ -47,7 +47,7 @@ t_astree	*redirect_command_b(t_parser *parser)
 		return (NULL);
 	}
 	redirect_node = redirect_command(parser);
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_REDIRECT_OUT);
 	astree_set_data(result, filename);
 	astree_add_branches(result, redirect_node, NULL);
@@ -68,7 +68,7 @@ t_astree	*redirect_command_c(t_parser *parser)
 		return (NULL);
 	}
 	redirect_node = redirect_command(parser);
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_HEREDOC);
 	astree_set_data(result, delimiter);
 	astree_add_branches(result, redirect_node, NULL);
@@ -89,7 +89,7 @@ t_astree	*redirect_command_d(t_parser *parser)
 		return (NULL);
 	}
 	redirect_node = redirect_command(parser);
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_APPEND);
 	astree_set_data(result, filename);
 	astree_add_branches(result, redirect_node, NULL);

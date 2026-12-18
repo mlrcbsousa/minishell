@@ -45,7 +45,8 @@ typedef enum e_node
 	NODE_DATA,
 }	t_node;
 
-enum e_lexical {
+enum e_lexical
+{
 	LEXICAL_DEFAULT = -1,
 	LEXICAL_PIPE = '|',
 	LEXICAL_QUOTE = '\'',
@@ -58,7 +59,8 @@ enum e_lexical {
 	LEXICAL_NULL = 0,
 };
 
-enum e_state {
+enum e_state
+{
 	STATE_DQUOTE,
 	STATE_QUOTE,
 	STATE_ESCAPESEQ,
@@ -75,13 +77,14 @@ typedef struct s_parser	t_parser;
 typedef struct s_env	t_env;
 typedef struct s_io		t_io;
 typedef struct s_status	t_status;
-t_status				g_status;
+extern t_status			g_status;
 
 struct s_app
 {
 	t_env			*env;
 	char			**env_raw;
 	t_astree		*astree;
+	int				input_fd;
 	struct termios	term;
 };
 
@@ -169,6 +172,7 @@ struct	s_status
 {
 	int		value;
 	t_bool	stopped;
+	t_bool	in_pipe;
 	pid_t	pid;
 };
 
@@ -193,7 +197,7 @@ void	lexer_type_dquote(t_lexer *lexer);
 void	lexer_type_default(t_lexer *lexer);
 void	lexer_type_operator(t_lexer *lexer);
 void	lexer_type_null(t_lexer *lexer);
-void	lexer_expand(t_token *token, t_app *self);
+void	lexer_expand(t_token **token, t_app *self);
 
 /* abstract syntax tree */
 void	astree_add_branches(t_astree *root, t_astree *left, t_astree *right);
@@ -216,16 +220,20 @@ char	**ft_split_first(char const *s, char c);
 char	*get_env(char *key, t_env *env);
 int		is_valid_identifier(char *str);
 char	*get_expanded(char *raw, t_app *self);
-char	*get_stripped(char *src);
+char	*get_word(char *raw, t_app *self);
 
 /* env */
 char	**get_binary_paths(t_env *env);
-void	find_binary_path(t_command *command, t_env *env);
+char	*find_binary_path(char *name, t_env *env);
 char	**get_env_raw(t_app *self);
 void	set_env(t_app *self, char **raw);
 void	env_destroy(t_app *self);
 t_env	*env_create(char *raw);
 char	*find_env_key(char *raw);
+
+/* heredoc */
+void	heredoc_collect(t_astree *node, t_app *self);
+char	*heredoc_append_line(char *body, char *line);
 
 /* redirect */
 t_io	*redirect_last(t_io *io);
@@ -234,6 +242,10 @@ void	redirect_clear(t_io **io);
 
 /* execute */
 void	execute_tree(t_astree *node, t_app *self);
+void	execute_command_line(t_astree *node, t_executor executor,
+			t_app *self);
+void	execute_pipeline(t_astree *node, t_app *self);
+int		builtin_execute(t_bin *program, t_command *command, t_app *self);
 void	execute_simple_command(t_astree *simple_command_node,
 			t_executor executor, t_app *self);
 void	command_init(t_astree *node, t_command *command, t_executor executor);
@@ -251,13 +263,15 @@ int		builtin_exit(t_command *command, t_app *self);
 
 /* run */
 int		run(t_command *command, t_app *self);
-void	run_setup_io(t_command *command, t_app *self);
-void	run_setup_io_in(t_io *io, t_app *self);
-void	run_setup_io_out(t_io *io);
-void	run_setup_redirect_in(t_io *io);
-void	run_setup_redirect_out(t_io *io);
-void	run_setup_heredoc(t_io *io, t_app *self);
-void	run_setup_append(t_io *io);
+int		run_status(int status);
+void	run_exec(t_command *command, t_app *self);
+int		run_setup_io(t_command *command, t_app *self);
+int		run_setup_io_in(t_io *io, t_app *self);
+int		run_setup_io_out(t_io *io);
+int		run_setup_redirect_in(t_io *io);
+int		run_setup_redirect_out(t_io *io);
+int		run_setup_heredoc(t_io *io, t_app *self);
+int		run_setup_append(t_io *io);
 
 /* helpers */
 void	free_memory(t_app *self, t_command *command);

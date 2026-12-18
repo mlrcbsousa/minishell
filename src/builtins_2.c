@@ -16,9 +16,9 @@ static void	check_invalid_identifier(char *identifier)
 {
 	if (is_valid_identifier(identifier))
 		return ;
-	ft_putstr_fd("minishell: export: `", STDOUT_FILENO);
-	ft_putstr_fd(identifier, STDOUT_FILENO);
-	ft_putstr_fd("': not a valid identifier\n", STDOUT_FILENO);
+	ft_putstr_fd("minishell: export: `", STDERR_FILENO);
+	ft_putstr_fd(identifier, STDERR_FILENO);
+	ft_putstr_fd("': not a valid identifier\n", STDERR_FILENO);
 }
 
 static void	export_env_update(t_env *env, char *splitted[])
@@ -75,10 +75,7 @@ int	builtin_export(t_command *command, t_app *self)
 	int		i;
 	int		status;
 	char	**splitted;
-	int		stdout_fd;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
 	i = 0;
 	status = EXIT_SUCCESS;
 	while (command->argv[++i])
@@ -95,6 +92,5 @@ int	builtin_export(t_command *command, t_app *self)
 			break ;
 		ft_free_string_arrays(splitted);
 	}
-	dup2(stdout_fd, STDOUT_FILENO);
 	return (status);
 }

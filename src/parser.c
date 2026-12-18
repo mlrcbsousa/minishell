@@ -36,6 +36,8 @@ t_bool	match(int token_type, char **buffer, t_parser *parser)
 	t_token	*token;
 
 	token = parser->current_token;
+	if (buffer)
+		*buffer = NULL;
 	if (!token)
 		return (FALSE);
 	if (token->type == token_type)
@@ -89,7 +91,7 @@ t_astree	*command_line_a(t_parser *parser)
 		astree_destroy(command_node);
 		return (NULL);
 	}
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_PIPE);
 	astree_add_branches(result, command_node, command_line_node);
 	return (result);

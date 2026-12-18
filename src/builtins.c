@@ -35,37 +35,42 @@ t_bin	*get_builtin(char *cmd_path)
 	return (NULL);
 }
 
+static t_bool	is_n_flag(char *arg)
+{
+	if (!arg || *arg++ != '-' || *arg != 'n')
+		return (FALSE);
+	while (*arg == 'n')
+		arg++;
+	return (*arg == '\0');
+}
+
 int	builtin_echo(t_command *command, t_app *self)
 {
 	t_bool	with_n;
 	int		i;
-	int		stdout_fd;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
-	with_n = ft_streq(command->argv[1], "-n");
+	(void)self;
 	i = 1;
-	if (with_n)
-		i = 2;
-	while (i < command->argc - 1)
-		printf("%s ", command->argv[i++]);
-	if (command->argv[i])
-		printf("%s", command->argv[i]);
+	while (is_n_flag(command->argv[i]))
+		i++;
+	with_n = (i > 1);
+	while (command->argv[i])
+	{
+		ft_putstr_fd(command->argv[i], STDOUT_FILENO);
+		if (command->argv[++i])
+			ft_putstr_fd(" ", STDOUT_FILENO);
+	}
 	if (!with_n)
-		printf("\n");
-	dup2(stdout_fd, STDOUT_FILENO);
+		ft_putstr_fd("\n", STDOUT_FILENO);
 	return (EXIT_SUCCESS);
 }
 
 int	builtin_cd(t_command *command, t_app *self)
 {
-	int		stdout_fd;
 	char	*path;
 	int		status;
 
 	status = EXIT_SUCCESS;
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
 	if (command->argc == 1)
 	{
 		path = get_env("HOME", self->env);
@@ -82,17 +87,13 @@ int	builtin_cd(t_command *command, t_app *self)
 		print_errno("cd", path);
 		status = EXIT_FAILURE;
 	}
-	dup2(stdout_fd, STDOUT_FILENO);
 	return (status);
 }
 
 int	builtin_exit(t_command *command, t_app *self)
 {
-	int	stdout_fd;
 	int	status;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
 	status = EXIT_SUCCESS;
 	ft_putendl_fd("exit", STDERR_FILENO);
 	if (command->argv[1] && !ft_isnumber(command->argv[1]))
@@ -102,14 +103,12 @@ int	builtin_exit(t_command *command, t_app *self)
 	}
 	else if (command->argc > 2)
 	{
-		dup2(stdout_fd, STDOUT_FILENO);
 		print_error("exit", NULL, "too many arguments");
 		return (EXIT_FAILURE);
 	}
 	if (command->argc != 1)
 		status = ft_atoi(command->argv[1]);
 	free_memory(self, command);
-	dup2(stdout_fd, STDOUT_FILENO);
 	exit(status);
 	return (status);
 }
