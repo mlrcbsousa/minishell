@@ -51,6 +51,8 @@
   #screen .prompt { color: var(--accent); } #screen .err { color: var(--err); } #screen .note { color: var(--faint); }
   .input { display: flex; } #prompt { color: var(--accent); white-space: pre; }
   #line { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; caret-color: var(--accent); }
+  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
+  @media (pointer: coarse) { #screen { font-size: 16px; } input, select, textarea { font-size: max(16px, 1em); } }
   #parse { border-left: 1px solid var(--border); padding: 16px; overflow: auto; font: 13px/1.55 var(--mono); }
   #parse h2 { font: 500 12px var(--mono); color: var(--muted-fg); margin: 18px 0 8px; } #parse h2:first-child { margin-top: 0; }
   [data-line] { white-space: pre-wrap; word-break: break-word; }
