@@ -63,7 +63,10 @@ style:
 					-norminette src minishell.c include tests libft
 
 test:			${NAME}
-					-./tests/tests.sh
+					MODE=pty ./tests/run.sh ./${NAME}
+					MODE=stdin ./tests/run.sh ./${NAME}
+					MODE=file ./tests/run.sh ./${NAME}
+					./tests/noninteractive.sh ./${NAME}
 
 check:
 					-cat minishell.c src/*/* | grep TODO
@@ -82,4 +85,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus
+.PHONY : 	all clean fclean re bonus test style check debug
