@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install readline
+        run: sudo apt-get update && sudo apt-get install -y libreadline-dev pkg-config
+      - name: Build
+        run: make -j"$(nproc)"
+      - name: Compare with bash
+        run: make test

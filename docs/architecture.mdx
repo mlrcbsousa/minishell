@@ -1,0 +1,99 @@
+---
+title: Architecture
+description: How minishell turns a line into running processes. A state-machine lexer, a recursive-descent parser that builds a syntax tree, and a fork and execve executor.
+---
+
+Every line read by readline goes through four steps in `app_loop` (`minishell.c`):
+
+```mermaid
+flowchart LR
+  A[readline] --> B[lexer<br/>words and operators]
+  B --> C[expansion<br/>$VAR, $?, quotes]
+  C --> D[parser<br/>syntax tree]
+  D --> E[executor<br/>pipe, fork, execve]
+```
+
+## Lexer
+
+`src/lexer*.c` walks the line one character at a time. It is a state machine with three
+states, and the state decides what a character means:
+
+| State | Entered on | A space | `\|` `<` `>` |
+|-------|------------|---------|--------------|
+| default | start, closing quote | ends the word | ends the word, becomes an operator token |
+| single quote | `'` | part of the word | part of the word |
+| double quote | `"` | part of the word | part of the word |
+
+`>>` and `<<` are recognised by looking one character ahead. The result is a linked list of
+tokens, each a word or an operator.
+
+Then `lexer_expand` replaces `$NAME` and `$?` in every word (outside single quotes) and
+strips the quote characters, so `a"b"'c'` becomes the single word `abc`.
+
+## Parser
+
+`src/parser*.c` is a recursive-descent parser for this grammar:
+
+```text
+<command line>   ::= <command> '|' <command line>
+                  |  <command>
+
+<command>        ::= <simple command> '<'  <filename> <redirections>
+                  |  <simple command> '>'  <filename> <redirections>
+                  |  <simple command> '<<' <delimiter> <redirections>
+                  |  <simple command> '>>' <filename> <redirections>
+                  |  <simple command>
+
+<simple command> ::= <cmd path> <token list>
+<token list>     ::= <token> <token list> | (EMPTY)
+```
+
+Each rule is one C function (`command_line`, `command_a` … `command_d`, `simple_command`,
+`token_list`). A rule saves the current token, tries its first alternative, and if that
+fails, rewinds and tries the next one. Whatever tokens are left when `command_line`
+returns are a syntax error, reported at the first leftover token.
+
+`cat < in | grep x > out` becomes:
+
+```text
+PIPE
+├─ REDIRECT_IN in
+│  └─ CMDPATH cat
+└─ REDIRECT_OUT out
+   └─ CMDPATH grep
+      └─ ARGUMENT x
+```
+
+The [browser version](demo/) draws this tree for every line you type.
+
+## Executor
+
+`src/execute*.c` walks the tree:
+
+- **Pipe nodes**: `execute_pipeline` creates a `pipe()` per `|` and runs each stage with
+  its stdin and stdout set to the right ends.
+- **Redirect nodes**: `execute_redirect_command` collects the input and output files (and
+  heredocs) of a command into two lists; `run_setup_io` opens them and `dup2`s them over
+  stdin and stdout.
+- **Commands**: builtins (`src/builtins*.c`) run in the shell process, so `cd` and `export`
+  change its state. Anything else is `fork`ed: the child searches `$PATH`
+  (`src/utils/binary_paths.c`) and calls `execve` with the shell's environment, and the parent
+  waits and turns the child's status into `$?`.
+
+## Environment and state
+
+The environment is a linked list of `key=value` pairs (`src/env*.c`), copied from `envp`
+at start, changed by `export` and `unset`, and turned back into a `char **` for `execve`.
+One global, `g_status`, holds the last exit status and the running child's pid, so the
+signal handlers can tell "at the prompt" from "a command is running".
+
+## Known issues
+
+These are tracked as source fixes, and `tests/run.sh` checks them against bash:
+
+- A pipeline can abort with `free(): invalid pointer` after it prints its output.
+- Quotes in the middle of a word are kept (`a"b"'c'` prints with its quotes).
+- The text after an unset variable in the same word is dropped (`[$UNSET]` prints `[`).
+- `echo -n -n` prints the second `-n`.
+- With stdout not a terminal, `echo` output can land outside its redirection, because
+  `printf` buffers it until after stdout is restored.

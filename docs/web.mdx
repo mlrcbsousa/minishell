@@ -1,0 +1,51 @@
+---
+title: Browser version
+description: minishell ported to TypeScript. The same lexer, parser and executor running in the browser, with a live view of the tokens and syntax tree.
+---
+
+[Open it](demo/): a terminal on the left, and on wide screens a **Parse view** that shows
+each line's tokens and syntax tree.
+
+<ButtonLink href="demo/">Open the browser version</ButtonLink>
+
+## What is ported
+
+| C | TypeScript (`web/src/`) |
+|---|-------------------------|
+| `src/lexer*.c`: three-state lexer, `$VAR` and `$?` expansion, quote removal | `lexer.ts` |
+| `src/parser*.c`: recursive descent with backtracking, same grammar and node names | `parser.ts` |
+| `src/execute*.c`, `src/run*.c`: pipes, redirections, heredocs, PATH lookup, exit codes | `shell.ts` |
+| `src/builtins*.c`: `echo` `cd` `pwd` `export` `unset` `env` `exit` | `shell.ts` |
+
+A browser cannot `fork` or `execve`, so two things are simulated:
+
+- **Programs**: `/bin` holds small TypeScript versions of `ls`, `cat`, `grep`, `wc`, `head`,
+  `tail`, `sort`, `uniq`, `tr`, `rev`, `seq`, `printf`, `touch`, `mkdir`, `rm` and a few more.
+  They are still found through `$PATH`, so `unset PATH` breaks them just like in the real shell.
+- **Files**: an in-memory file system with a home directory and a few files to play with.
+  It resets when you reload.
+
+Pipeline stages run one after another, each reading the previous one's output. Builtins
+inside a pipeline run on a copy of the shell's state, like a forked child, so
+`cd /tmp | cat` changes nothing.
+
+The port follows bash where the C version has [known issues](./architecture#known-issues).
+
+## Keys
+
+| Key | Action |
+|-----|--------|
+| <kbd>↑</kbd> <kbd>↓</kbd> | history |
+| <kbd>Tab</kbd> | complete commands and file names |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd> | cancel the line (`$?` = 130) |
+| <kbd>Ctrl</kbd>+<kbd>L</kbd> | clear the screen |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> | exit (on an empty line) |
+
+**Share** copies a link that replays your commands; **Save** downloads the transcript.
+
+## Build
+
+```bash
+make web            # web/dist/index.html, one self-contained file
+make docs e2e       # docs site with the demo at /demo/, then the Playwright tests
+```

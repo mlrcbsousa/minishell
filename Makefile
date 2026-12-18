@@ -11,6 +11,10 @@
 # **************************************************************************** #
 
 CFLAGS	= -Wall -Wextra -Werror `pkg-config readline --cflags`
+# Newer GCC defaults (C23, -fno-common) break this code base: keep the C17
+# dialect and the old common-symbol behaviour, and don't fail on two warnings
+# in the lexer (tracked as source fixes).
+CFLAGS	+= -std=gnu17 -fcommon -Wno-misleading-indentation -Wno-unused-but-set-variable
 LINKS		= -Llibft -lft `pkg-config readline --libs`
 CC			= gcc
 RM			= rm -f
@@ -59,14 +63,37 @@ all:			${NAME}
 
 bonus:		all
 
-style:
-					-norminette src minishell.c include tests libft
+run:			${NAME}  ## build and start the shell
+					./${NAME}
 
-test:			${NAME}
-					-./tests/tests.sh
+test:			${NAME}  ## compare minishell with bash on tests/cases/*.sh
+					./tests/run.sh ./${NAME}
 
-check:
+style:		## norminette
+					-norminette src minishell.c include libft
+
+check:		## list TODOs
 					-cat minishell.c src/*/* | grep TODO
+
+docker:		## build, test and open the shell with only Docker installed
+					docker build -t minishell .
+					docker run --rm -it minishell
+
+web:			## browser version (web/dist)
+					cd web && npm ci && npm run build
+
+docs:			web  ## docs site in site/ (demo at /demo/)
+					cd website && npm ci && npm run build
+					rm -rf site && cp -r website/out site
+
+docs-serve:	web  ## live-reload docs at http://localhost:3000
+					cd website && npm ci && npm run dev
+
+e2e:			docs  ## Playwright on the built site (SITE_URL=... for the live one)
+					cd web && npx playwright test
+
+help:			## list targets
+					@grep -E '^[a-z0-9-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
 
 clean:
 					${MAKE} clean -C libft
@@ -74,6 +101,7 @@ clean:
 
 fclean:		clean
 					${RM} ${NAME}
+					${RM} -r site web/dist website/out website/.next
 
 re: 			fclean all
 
@@ -82,4 +110,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus
+.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e help

@@ -56,3 +56,6 @@ dkms.conf
 minishell
 *mysh*
 *.pdf
+
+.serve/
+site/

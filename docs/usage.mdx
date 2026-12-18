@@ -1,0 +1,65 @@
+---
+title: Usage
+description: What minishell supports, from quoting and variables to pipes, redirections, heredocs, builtins, signals and exit codes.
+---
+
+Start it with `./minishell` (or `make run`). It shows a `~$` prompt with readline
+editing and history. Pass a file to run it as a script: `./minishell script.sh`.
+
+## Commands and PATH
+
+A command is a word followed by arguments. If the name contains a `/`, it is run as
+that path; otherwise each directory in `$PATH` is tried in order. Builtins run inside
+the shell itself.
+
+| Case | Message | `$?` |
+|------|---------|------|
+| Not found on `PATH` | `minishell: foo: command not found` | 127 |
+| Path that does not exist | `minishell: ./foo: No such file or directory` | 127 |
+| Not executable | `minishell: ./foo: Permission denied` | 126 |
+| Syntax error | ``minishell: syntax error near unexpected token `|'`` | 258 |
+
+## Quoting and expansion
+
+| Input | Result |
+|-------|--------|
+| `echo '$HOME'` | `$HOME`: nothing expands inside single quotes |
+| `echo "$HOME"` | `/home/you`: variables expand inside double quotes |
+| `echo $?` | exit status of the last command |
+| `echo $UNSET` | an empty word, dropped |
+
+## Pipes and redirections
+
+```bash
+ls -l | grep '\.c' | wc -l     # stdout of each stage feeds the next
+sort < names.txt               # read stdin from a file
+echo hi > out.txt              # truncate and write
+echo again >> out.txt          # append
+cat << END                     # heredoc: read lines until END
+```
+
+Redirections come after the command and its arguments (see the grammar in
+[Architecture](./architecture#parser)), and several can follow each other:
+`cat < in > out`.
+
+## Builtins
+
+| Builtin | Behaviour |
+|---------|-----------|
+| `echo [-n] args` | print arguments; `-n` drops the newline |
+| `cd [dir]` | change directory; no argument goes to `$HOME` |
+| `pwd` | print the working directory |
+| `export NAME=value` | set an environment variable |
+| `unset NAME` | remove one |
+| `env` | list the environment |
+| `exit [n]` | leave with status `n` (or the last status) |
+
+## Signals
+
+| Key | At the prompt | While a command runs |
+|-----|---------------|----------------------|
+| <kbd>Ctrl</kbd>+<kbd>C</kbd> | new empty prompt, `$?` = 1 | interrupts it, `$?` = 130 |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> | exits the shell | sends end of input to the command |
+| <kbd>Ctrl</kbd>+<kbd>\\</kbd> | ignored | quits it, `$?` = 131 |
+
+The shell turns off `ECHOCTL` on the terminal so `^C` is not printed twice, and restores it on exit.

@@ -1,0 +1,9 @@
+.git
+web/node_modules
+website/node_modules
+website/.next
+website/out
+site
+*.o
+*.a
+minishell

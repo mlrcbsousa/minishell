@@ -1,0 +1,52 @@
+---
+title: Development
+description: Build, test and document minishell. Make targets, the bash-comparison test suite, CI and the docs site.
+---
+
+## Make targets
+
+| Target | What it does |
+|--------|--------------|
+| `make` | build `./minishell` (and `libft`) |
+| `make run` | build and start the shell |
+| `make test` | compare minishell with bash on every script in `tests/cases/` |
+| `make docker` | build in Ubuntu, run the tests, then open the shell |
+| `make web` | build the browser version into `web/dist/` |
+| `make docs` | build the docs site into `site/`, with the demo at `/demo/` |
+| `make docs-serve` | docs with live reload on http://localhost:3000 |
+| `make e2e` | Playwright tests against the built site |
+| `make style` | norminette |
+| `make help` | list the targets |
+
+The Makefile builds with `-std=gnu17 -fcommon`: newer GCC versions default to C23 and
+`-fno-common`, which this code base predates.
+
+## Tests
+
+`tests/run.sh` runs each `tests/cases/*.sh` twice, in a fresh temporary directory:
+once with bash, and once typed line by line into minishell's interactive prompt inside a
+pseudo-terminal (`tests/pty_run.py`), the way people use it. It then compares standard
+output and the exit code.
+
+```bash
+make test                       # all cases
+tests/run.sh ./minishell pipes  # one case
+```
+
+A terminal merges stderr into the output, so minishell's own error lines
+(`minishell: ...`) and the `exit` line are left out of the comparison. To add a test,
+add a script to `tests/cases/`: bash is the reference.
+
+## CI
+
+- `.github/workflows/ci.yml`: build and `make test` on every push and pull request.
+- `.github/workflows/pages.yml`: build the docs and the browser version, run Playwright on
+  the built site, deploy `main` to GitHub Pages, then run Playwright again on the live site
+  and check that it serves the deployed commit.
+
+## Docs site
+
+The site is [Fumadocs](https://fumadocs.dev) with the manuel.software design system.
+Pages are the `.mdx` files in `docs/`; `website/` is the app that renders them.
+Link-preview images (`docs/assets/og*.jpg`) are rendered by `cd web && npm run og` from
+`web/og.cards.json`.
