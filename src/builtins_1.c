@@ -15,10 +15,7 @@
 int	builtin_env(t_command *command, t_app *self)
 {
 	t_env	*env;
-	int		stdout_fd;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
 	if (command->argc != 1)
 	{
 		printf("Wrong number of arguments!\n");
@@ -30,25 +27,21 @@ int	builtin_env(t_command *command, t_app *self)
 		printf("%s=%s\n", env->key, env->value);
 		env = env->next;
 	}
-	dup2(stdout_fd, STDOUT_FILENO);
 	return (EXIT_SUCCESS);
 }
 
 int	builtin_pwd(t_command *command, t_app *self)
 {
 	char	dir[1024];
-	int		stdout_fd;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
-	if (command->argc != 1)
+	(void)command;
+	(void)self;
+	if (!getcwd(dir, 1024))
 	{
-		printf("Wrong number of arguments!\n");
+		print_errno("pwd", NULL);
 		return (EXIT_FAILURE);
 	}
-	getcwd(dir, 1024);
 	printf("%s\n", dir);
-	dup2(stdout_fd, STDOUT_FILENO);
 	return (EXIT_SUCCESS);
 }
 
@@ -68,10 +61,7 @@ int	builtin_unset(t_command *command, t_app *self)
 	int		i;
 	t_env	*temp;
 	t_env	*previous;
-	int		stdout_fd;
 
-	stdout_fd = dup(STDOUT_FILENO);
-	run_setup_io(command, self);
 	i = 0;
 	while (command->argv[++i])
 	{
@@ -88,6 +78,5 @@ int	builtin_unset(t_command *command, t_app *self)
 			temp = temp->next;
 		}
 	}
-	dup2(stdout_fd, STDOUT_FILENO);
 	return (EXIT_SUCCESS);
 }

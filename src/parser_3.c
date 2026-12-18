@@ -34,7 +34,7 @@ t_astree	*token_list_a(t_parser *parser)
 	if (!match(LEXICAL_DEFAULT, &arg, parser))
 		return (NULL);
 	token_list_node = token_list(parser);
-	result = (t_astree *)malloc(sizeof(t_astree));
+	result = (t_astree *)ft_calloc(1, sizeof(t_astree));
 	astree_set_type(result, NODE_ARGUMENT);
 	astree_set_data(result, arg);
 	astree_add_branches(result, NULL, token_list_node);

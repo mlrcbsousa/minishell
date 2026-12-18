@@ -45,14 +45,11 @@ static t_bool	expand_env(char **raw, char **part, t_env *env)
 	env_key = find_env_key(*raw + 1);
 	*part = get_env(env_key, env);
 	if (!*part)
-	{
-		free(env_key);
-		return (FALSE);
-	}
-	*part = ft_strcpy((char *)malloc(ft_strlen(*part) + 1), *part);
+		*part = "";
+	*part = ft_strdup(*part);
 	*raw = *raw + ft_strlen(env_key);
 	free(env_key);
-	return (TRUE);
+	return (*part != NULL);
 }
 
 // TODO: not if just open double quote
@@ -82,23 +79,5 @@ char	*get_expanded(char *raw, t_app *self)
 			part = ft_substr(raw, 0, 1);
 		join_part_and_free(&expanded, &save, part, &raw);
 	}
-	return (expanded);
-}
-
-char	*get_stripped(char *src)
-{
-	int		length;
-	char	quote;
-
-	length = ft_strlen(src);
-	if (!length)
-		return (ft_strdup(""));
-	if (*src != LEXICAL_QUOTE && *src != LEXICAL_DQUOTE)
-		return (ft_strdup(src));
-	quote = *src;
-	while (*src)
-		src++;
-	if (quote == *(--src))
-		return (ft_substr(src - length + 1, 1, length - 2));
-	return (ft_strdup(src - length + 1));
+	return (save);
 }

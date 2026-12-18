@@ -6,7 +6,7 @@ A small Unix shell in C: a hand-written lexer, a recursive-descent parser that b
 
 **[Try it in the browser](https://mlrcbsousa.github.io/minishell/demo/)** · **[Documentation](https://mlrcbsousa.github.io/minishell/)**
 
-[![CI](https://github.com/mlrcbsousa/minishell/actions/workflows/ci.yml/badge.svg)](https://github.com/mlrcbsousa/minishell/actions/workflows/ci.yml)
+[![Tests](https://github.com/mlrcbsousa/minishell/actions/workflows/test.yml/badge.svg)](https://github.com/mlrcbsousa/minishell/actions/workflows/test.yml)
 [![Docs](https://github.com/mlrcbsousa/minishell/actions/workflows/pages.yml/badge.svg)](https://github.com/mlrcbsousa/minishell/actions/workflows/pages.yml)
 
 ![The browser version: a terminal and the syntax tree of each line](docs/assets/web-demo.png)
@@ -60,7 +60,7 @@ website/, docs/     docs site
 
 ## Tests
 
-`make test` types each script in `tests/cases/` into minishell's prompt and into bash, and compares the output and exit code. Some cases fail on purpose until the known issues in the [architecture docs](https://mlrcbsousa.github.io/minishell/architecture/#known-issues) are fixed.
+`make test` runs each script in `tests/cases/` with bash and with minishell, three ways (typed at the prompt in a pseudo-terminal, piped to stdin, and as a script file), and compares the output and exit code.
 
 ## Resources
 

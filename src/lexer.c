@@ -54,7 +54,7 @@ static void	lexical_analysis_char(t_lexer *lexer, char *line)
 		lexer_state_quote(lexer);
 	if (lexer->type == LEXICAL_NULL)
 		lexer_type_null(lexer);
-		lexer->line_i++;
+	lexer->line_i++;
 }
 
 /* while going through line check for various contextual grammar
@@ -72,6 +72,6 @@ void	lexical_analysis(char *line, int size, t_stack *analysed, t_app *self)
 	while (line[lexer.line_i])
 		lexical_analysis_char(&lexer, line);
 	lexical_analysis_char(&lexer, line);
-	lexer_expand(analysed->token, self);
+	lexer_expand(&analysed->token, self);
 	analysed->size = tokens_length(analysed->token);
 }

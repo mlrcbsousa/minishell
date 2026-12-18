@@ -12,71 +12,50 @@
 
 #include "minishell.h"
 
-void	run_setup_redirect_in(t_io *io)
+static int	redirect_fd(char *path, int flags, int target)
 {
 	int	fd;
 
-	fd = open(io->data, O_RDONLY);
+	fd = open(path, flags, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 	if (fd == -1)
 	{
-		perror(io->data);
-		exit(EXIT_FAILURE);
+		print_errno(path, NULL);
+		return (-1);
 	}
-	dup2(fd, STDIN_FILENO);
+	dup2(fd, target);
+	close(fd);
+	return (0);
 }
 
-// TODO: not sure, test more
-void	run_setup_heredoc(t_io *io, t_app *self)
+int	run_setup_redirect_in(t_io *io)
 {
-	char	*line;
-	char	*expanded;
-	int		pipe_fd[2];
+	return (redirect_fd(io->data, O_RDONLY, STDIN_FILENO));
+}
 
-	pipe(pipe_fd);
-	while (1)
-	{
-		line = readline("> ");
-		if (!line)
-			break ;
-		if (ft_streq(line, io->data))
-		{
-			free(line);
-			break ;
-		}
-		expanded = get_expanded(line, self);
-		ft_putendl_fd(expanded, pipe_fd[1]);
-		free(expanded);
-		free(line);
-	}
-	dup2(pipe_fd[0], STDIN_FILENO);
+/* io->data holds the body read by heredoc_collect */
+int	run_setup_heredoc(t_io *io, t_app *self)
+{
+	int	pipe_fd[2];
+
+	(void)self;
+	if (pipe(pipe_fd) == -1)
+		return (-1);
+	if (io->data)
+		ft_putstr_fd(io->data, pipe_fd[1]);
 	close(pipe_fd[1]);
-}
-/* close(read_fd); */
-
-void	run_setup_redirect_out(t_io *io)
-{
-	int	fd;
-
-	fd = open(io->data, O_WRONLY | O_CREAT | O_TRUNC,
-			S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-	if (fd == -1)
-	{
-		perror(io->data);
-		exit(EXIT_FAILURE);
-	}
-	dup2(fd, STDOUT_FILENO);
+	dup2(pipe_fd[0], STDIN_FILENO);
+	close(pipe_fd[0]);
+	return (0);
 }
 
-void	run_setup_append(t_io *io)
+int	run_setup_redirect_out(t_io *io)
 {
-	int	fd;
+	return (redirect_fd(io->data, O_WRONLY | O_CREAT | O_TRUNC,
+			STDOUT_FILENO));
+}
 
-	fd = open(io->data, O_WRONLY | O_CREAT | O_APPEND,
-			S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-	if (fd == -1)
-	{
-		perror(io->data);
-		exit(EXIT_FAILURE);
-	}
-	dup2(fd, STDOUT_FILENO);
+int	run_setup_append(t_io *io)
+{
+	return (redirect_fd(io->data, O_WRONLY | O_CREAT | O_APPEND,
+			STDOUT_FILENO));
 }

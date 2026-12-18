@@ -4,7 +4,8 @@
 # minishell runs at its interactive prompt in a pseudo-terminal (tests/pty_run.py), the way
 # people use it. A terminal merges stderr into the output, so its error lines
 # ("minishell: ...") and the "exit" line are dropped before comparing; bash's stderr is ignored.
-# Usage: tests/run.sh [./minishell] [case-name ...]
+# MODE=pty (default), stdin (script piped to stdin) or file (script path as argv[1]).
+# Usage: [MODE=...] tests/run.sh [./minishell] [case-name ...]
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SHELL_BIN=$(cd "$ROOT" && realpath "${1:-./minishell}")
@@ -17,7 +18,11 @@ for name in "${CASES[@]}"; do
 	script="$ROOT/tests/cases/$name.sh"
 	a=$(mktemp -d); b=$(mktemp -d)
 	(cd "$a" && env -i PATH="$PATH" HOME=/home/test bash "$script" >stdout 2>/dev/null </dev/null; echo $? >code)
-	(cd "$b" && env -i PATH="$PATH" HOME=/home/test timeout 20 python3 "$ROOT/tests/pty_run.py" "$SHELL_BIN" "$script" >raw </dev/null; echo $? >code
+	(cd "$b" && case "${MODE:-pty}" in
+		stdin) env -i PATH="$PATH" HOME=/home/test timeout 20 "$SHELL_BIN" <"$script" >raw 2>/dev/null ;;
+		file) env -i PATH="$PATH" HOME=/home/test timeout 20 "$SHELL_BIN" "$script" >raw 2>/dev/null </dev/null ;;
+		*) env -i PATH="$PATH" HOME=/home/test timeout 20 python3 "$ROOT/tests/pty_run.py" "$SHELL_BIN" "$script" >raw </dev/null ;;
+		esac; echo $? >code
 		grep -v -e '^minishell: ' -e '^exit$' raw >stdout || true)
 	if cmp -s "$a/stdout" "$b/stdout" && cmp -s "$a/code" "$b/code"; then
 		pass=$((pass + 1)); printf '  ok    %s\n' "$name"

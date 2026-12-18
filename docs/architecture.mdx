@@ -87,13 +87,8 @@ at start, changed by `export` and `unset`, and turned back into a `char **` for 
 One global, `g_status`, holds the last exit status and the running child's pid, so the
 signal handlers can tell "at the prompt" from "a command is running".
 
-## Known issues
+## Testing against bash
 
-These are tracked as source fixes, and `tests/run.sh` checks them against bash:
-
-- A pipeline can abort with `free(): invalid pointer` after it prints its output.
-- Quotes in the middle of a word are kept (`a"b"'c'` prints with its quotes).
-- The text after an unset variable in the same word is dropped (`[$UNSET]` prints `[`).
-- `echo -n -n` prints the second `-n`.
-- With stdout not a terminal, `echo` output can land outside its redirection, because
-  `printf` buffers it until after stdout is restored.
+`make test` runs every script in `tests/cases/` with bash and with minishell and compares
+the output and exit code, three ways: typed at the prompt, piped to stdin, and as a script
+file. See [Development](./development#tests).

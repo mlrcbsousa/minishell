@@ -63,12 +63,13 @@ void	command_execute(t_command *command, t_app *self)
 	t_bin	*program;
 	int		status;
 
-	if (command->argc < 0)
+	if (command->argc <= 0)
 		return ;
 	program = get_builtin(*command->argv);
-	if (!program)
-		program = run;
-	status = program(command, self);
+	if (program)
+		status = builtin_execute(program, command, self);
+	else
+		status = run(command, self);
 	if (g_status.stopped)
 		g_status.stopped = FALSE;
 	else

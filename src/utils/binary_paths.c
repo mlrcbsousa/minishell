@@ -32,25 +32,26 @@ char	**get_binary_paths(t_env *env)
 	return (save);
 }
 
-void	find_binary_path(t_command *command, t_env *env)
+/* Returns a malloc'd PATH match for name, or NULL */
+char	*find_binary_path(char *name, t_env *env)
 {
 	char	**paths;
 	char	*path;
+	int		i;
 
-	path = NULL;
 	paths = get_binary_paths(env);
-	if (!paths)
-		return ;
-	while (*paths)
+	path = NULL;
+	i = 0;
+	while (paths && paths[i] && !path)
 	{
-		path = ft_strjoin(*paths, *command->argv);
-		if (!(access(path, F_OK) == -1))
+		path = ft_strjoin(paths[i++], name);
+		if (access(path, F_OK) == -1)
 		{
-			free(*command->argv);
-			*command->argv = path;
-			return ;
+			free(path);
+			path = NULL;
 		}
-		free(path);
-		paths++;
 	}
+	if (paths)
+		ft_free_string_arrays(paths);
+	return (path);
 }

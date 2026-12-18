@@ -18,19 +18,21 @@ description: Build, test and document minishell. Make targets, the bash-comparis
 | `make style` | norminette |
 | `make help` | list the targets |
 
-The Makefile builds with `-std=gnu17 -fcommon`: newer GCC versions default to C23 and
-`-fno-common`, which this code base predates.
-
 ## Tests
 
-`tests/run.sh` runs each `tests/cases/*.sh` twice, in a fresh temporary directory:
-once with bash, and once typed line by line into minishell's interactive prompt inside a
-pseudo-terminal (`tests/pty_run.py`), the way people use it. It then compares standard
-output and the exit code.
+`tests/run.sh` runs each `tests/cases/*.sh` in a fresh temporary directory, once with bash
+and once with minishell, and compares standard output and the exit code. `MODE` picks how
+minishell gets the script:
+
+| `MODE` | How |
+|--------|-----|
+| `pty` (default) | typed line by line at the interactive prompt in a pseudo-terminal (`tests/pty_run.py`), the way people use it |
+| `stdin` | piped to standard input |
+| `file` | passed as a script: `./minishell case.sh` |
 
 ```bash
-make test                       # all cases
-tests/run.sh ./minishell pipes  # one case
+make test                                 # all three modes + tests/noninteractive.sh
+MODE=stdin tests/run.sh ./minishell pipes # one case, one mode
 ```
 
 A terminal merges stderr into the output, so minishell's own error lines
@@ -39,7 +41,7 @@ add a script to `tests/cases/`: bash is the reference.
 
 ## CI
 
-- `.github/workflows/ci.yml`: build and `make test` on every push and pull request.
+- `.github/workflows/test.yml`: build, norminette and `make test` on every push and pull request.
 - `.github/workflows/pages.yml`: build the docs and the browser version, run Playwright on
   the built site, deploy `main` to GitHub Pages, then run Playwright again on the live site
   and check that it serves the deployed commit.

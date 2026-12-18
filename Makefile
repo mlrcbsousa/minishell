@@ -11,10 +11,6 @@
 # **************************************************************************** #
 
 CFLAGS	= -Wall -Wextra -Werror `pkg-config readline --cflags`
-# Newer GCC defaults (C23, -fno-common) break this code base: keep the C17
-# dialect and the old common-symbol behaviour, and don't fail on two warnings
-# in the lexer (tracked as source fixes).
-CFLAGS	+= -std=gnu17 -fcommon -Wno-misleading-indentation -Wno-unused-but-set-variable
 LINKS		= -Llibft -lft `pkg-config readline --libs`
 CC			= gcc
 RM			= rm -f
@@ -66,8 +62,11 @@ bonus:		all
 run:			${NAME}  ## build and start the shell
 					./${NAME}
 
-test:			${NAME}  ## compare minishell with bash on tests/cases/*.sh
-					./tests/run.sh ./${NAME}
+test:			${NAME}  ## compare with bash: at the prompt (pty), piped stdin, script file
+					MODE=pty ./tests/run.sh ./${NAME}
+					MODE=stdin ./tests/run.sh ./${NAME}
+					MODE=file ./tests/run.sh ./${NAME}
+					./tests/noninteractive.sh ./${NAME}
 
 style:		## norminette
 					-norminette src minishell.c include libft
@@ -110,4 +109,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e help
+.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e help debug
