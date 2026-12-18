@@ -52,7 +52,7 @@ src/lexer*.c        state-machine lexer and expansion
 src/parser*.c       recursive-descent parser, src/astree.c syntax tree
 src/execute*.c      pipelines and redirections, src/run*.c fork + execve
 src/builtins*.c     the seven builtins, src/env*.c environment
-libft/              C utility library used by the shell
+libft/              shared C library (mlrcbsousa/libft), pinned in libft.lock
 tests/              bash-comparison tests (make test)
 web/                browser version (TypeScript) and Playwright tests
 website/, docs/     docs site

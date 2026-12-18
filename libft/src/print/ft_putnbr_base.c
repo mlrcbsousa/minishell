@@ -28,30 +28,3 @@ void	ft_putnbr_base(long long nb, char *radix)
 		ft_putnbr_base(nb / base, radix);
 	ft_putchar(radix[nb % base]);
 }
-
-/*
-int main(void)
-{
-	// hex
-	ft_putstr("-1234 in hexadecimal: (-4d2)\n");
-	ft_putnbr_base(-1234, HEX);
-	ft_putstr("\n\n");
-	
-	// hexu
-	ft_putstr("-1234 in hexadecimal uppercase: (-4D2)\n");
-	ft_putnbr_base(-1234, HEXU);
-	ft_putstr("\n\n");
-
-	// binary 
-	ft_putstr("-200 in binary: (-11001000)\n");
-	ft_putnbr_base(-200, BINARY);
-	ft_putstr("\n\n");
-	
-	// octal
-	ft_putstr("100 in octal: (144)\n");
-	ft_putnbr_base(100, OCTAL);
-	ft_putstr("\n\n");
-
-	return (0);
-}
-*/

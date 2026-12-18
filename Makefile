@@ -69,7 +69,7 @@ test:			${NAME}  ## compare with bash: at the prompt (pty), piped stdin, script 
 					./tests/noninteractive.sh ./${NAME}
 
 style:		## norminette
-					-norminette src minishell.c include libft
+					-norminette src minishell.c include libft/src libft/include
 
 check:		## list TODOs
 					-cat minishell.c src/*/* | grep TODO
@@ -91,6 +91,9 @@ docs-serve:	web  ## live-reload docs at http://localhost:3000
 e2e:			docs  ## Playwright on the built site (SITE_URL=... for the live one)
 					cd web && npx playwright test
 
+libft-sync:	## vendor libft release V (make libft-sync V=2.1.0); never edit libft/ by hand
+					sh libft/sync.sh ${V}
+
 help:			## list targets
 					@grep -E '^[a-z0-9-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
 
@@ -109,4 +112,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e help debug
+.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e libft-sync help debug
