@@ -1,0 +1,77 @@
+---
+title: A Unix shell, token by token
+description: A small Unix shell in C. A lexer, a recursive-descent parser and an executor with pipes, redirections, heredocs, quoting, variables and builtins.
+---
+
+<Hero
+  label="minishell"
+  title={<>A Unix shell,<br />token by token.</>}
+  lead="A small bash-like shell written in C with readline. Each line goes through a hand-written lexer, a recursive-descent parser that builds a syntax tree, and an executor that forks, wires pipes and redirections, and runs programs found on PATH."
+  image="assets/web-demo.png"
+  imageAlt="The browser port: a terminal on the left and the tokens and syntax tree of the last line on the right"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/minishell"
+/>
+
+<Spec items={[["language", "C"], ["line editing", "GNU readline"], ["parser", "recursive descent, BNF grammar"], ["browser port", "TypeScript"]]} />
+
+## Quick start
+
+<Tabs items={["Linux", "macOS", "Docker"]}>
+<Tab value="Linux">
+
+```bash
+sudo apt-get install -y gcc make libreadline-dev pkg-config
+git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+make run
+```
+
+</Tab>
+<Tab value="macOS">
+
+```bash
+brew install readline pkg-config
+git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig" make run
+```
+
+</Tab>
+<Tab value="Docker">
+
+```bash
+git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+make docker   # build, run the tests, then open the shell in an Ubuntu container
+```
+
+</Tab>
+</Tabs>
+
+Then type commands at the `~$` prompt:
+
+```bash
+~$ cat Makefile | grep -c '\.c'
+~$ echo "$USER is in $PWD" > who.txt
+~$ cat << EOF
+> hello $USER
+> EOF
+~$ exit
+```
+
+No compiler handy? [Open the browser version](demo/): the same lexer, parser and executor, ported to TypeScript, with a live view of the tokens and syntax tree.
+
+## What's inside
+
+<Cards>
+  <Card title="Lexer" href="./architecture#lexer">
+    A three-state machine (default, single quote, double quote) that cuts words and operators, then expands $VAR and $?.
+  </Card>
+  <Card title="Parser" href="./architecture#parser">
+    Recursive descent with backtracking over a small BNF grammar, building a syntax tree of pipes, redirections and commands.
+  </Card>
+  <Card title="Executor" href="./architecture#executor">
+    pipe, fork, dup2 and execve per stage, PATH lookup, seven builtins, and bash-compatible exit codes.
+  </Card>
+  <Card title="Browser port" href="./web">
+    The same pipeline in TypeScript over an in-memory file system. Share a session as a link.
+  </Card>
+</Cards>

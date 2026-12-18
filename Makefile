@@ -59,17 +59,40 @@ all:			${NAME}
 
 bonus:		all
 
-style:
-					-norminette src minishell.c include tests libft
+run:			${NAME}  ## build and start the shell
+					./${NAME}
 
-test:			${NAME}
+test:			${NAME}  ## compare with bash: at the prompt (pty), piped stdin, script file
 					MODE=pty ./tests/run.sh ./${NAME}
 					MODE=stdin ./tests/run.sh ./${NAME}
 					MODE=file ./tests/run.sh ./${NAME}
 					./tests/noninteractive.sh ./${NAME}
 
-check:
+style:		## norminette
+					-norminette src minishell.c include libft
+
+check:		## list TODOs
 					-cat minishell.c src/*/* | grep TODO
+
+docker:		## build, test and open the shell with only Docker installed
+					docker build -t minishell .
+					docker run --rm -it minishell
+
+web:			## browser version (web/dist)
+					cd web && npm ci && npm run build
+
+docs:			web  ## docs site in site/ (demo at /demo/)
+					cd website && npm ci && npm run build
+					rm -rf site && cp -r website/out site
+
+docs-serve:	web  ## live-reload docs at http://localhost:3000
+					cd website && npm ci && npm run dev
+
+e2e:			docs  ## Playwright on the built site (SITE_URL=... for the live one)
+					cd web && npx playwright test
+
+help:			## list targets
+					@grep -E '^[a-z0-9-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
 
 clean:
 					${MAKE} clean -C libft
@@ -77,6 +100,7 @@ clean:
 
 fclean:		clean
 					${RM} ${NAME}
+					${RM} -r site web/dist website/out website/.next
 
 re: 			fclean all
 
@@ -85,4 +109,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus test style check debug
+.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e help debug

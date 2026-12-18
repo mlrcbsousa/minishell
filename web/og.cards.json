@@ -1,0 +1,24 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "minishell",
+    "title": [
+      "A Unix shell,",
+      "token by token."
+    ],
+    "meta": "C \u00b7 readline \u00b7 lexer, parser, executor",
+    "image": "../docs/assets/web-demo.png",
+    "position": "0% 50%"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "minishell/demo",
+    "title": [
+      "minishell in",
+      "the browser."
+    ],
+    "meta": "Pipes, redirections, heredocs \u00b7 TypeScript port",
+    "image": "../docs/assets/web-demo.png",
+    "position": "100% 50%"
+  }
+]

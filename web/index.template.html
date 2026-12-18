@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minishell in the browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="A small Unix shell, ported from C to TypeScript. Pipes, redirections, heredocs, quoting and variables, with a live view of the tokens and the syntax tree.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="minishell · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="minishell in the browser">
+<meta property="og:description" content="Type into a Unix shell written in C, ported to TypeScript. See every line become tokens and a syntax tree.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="minishell in the browser: a terminal with a pipeline and its syntax tree">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="minishell in the browser">
+<meta name="twitter:description" content="A Unix shell written in C, ported to TypeScript. Pipes, redirections, heredocs and a live syntax tree.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A terminal in the browser running a small Unix shell ported from C to TypeScript, with a side panel that shows the tokens and syntax tree of each command, example buttons, share link and transcript download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --pop: #fff;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --pop: #141417; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+  body { display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; }
+  .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--fg); }
+  button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  main { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); min-height: 0; }
+  main:has(#parse[hidden]) { grid-template-columns: 1fr; }
+  #screen { margin: 0; padding: 16px; overflow: auto; font: 14px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; cursor: text; }
+  #screen .prompt { color: var(--accent); } #screen .err { color: var(--err); } #screen .note { color: var(--faint); }
+  .input { display: flex; } #prompt { color: var(--accent); white-space: pre; }
+  #line { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; caret-color: var(--accent); }
+  #parse { border-left: 1px solid var(--border); padding: 16px; overflow: auto; font: 13px/1.55 var(--mono); }
+  #parse h2 { font: 500 12px var(--mono); color: var(--muted-fg); margin: 18px 0 8px; } #parse h2:first-child { margin-top: 0; }
+  [data-line] { white-space: pre-wrap; word-break: break-word; }
+  [data-tokens] { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tok { border: 1px solid var(--border); padding: 1px 7px; white-space: pre; } .tok.op { color: var(--accent); border-color: var(--accent); }
+  [data-tree] { margin: 0; white-space: pre; } [data-tree].err { color: var(--err); white-space: pre-wrap; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; }
+  .examples button { font-size: 12px; text-align: left; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  [data-note] { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); background: var(--fg); color: var(--bg); font: 13px var(--mono); padding: 8px 12px; border-radius: 6px; }
+  [data-note][hidden] { display: none; }
+  @media (max-width: 899px) { main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } #parse { border-left: 0; border-top: 1px solid var(--border); max-height: 42vh; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> minishell <span class="path">~/demo</span></span>
+  <nav aria-label="Terminal">
+    <button data-parse title="Show the tokens and syntax tree of each line">Parse view</button>
+    <button data-share title="Copy a link that replays your commands">Share</button>
+    <button data-save title="Download the transcript">Save</button>
+    <button data-reset title="New shell, fresh files">Reset</button>
+    <a class="btn" href="../">Docs</a>
+  </nav>
+</header>
+<main>
+  <pre id="screen" role="log" aria-live="polite" aria-label="Terminal output"><div class="input"><span id="prompt"></span><input id="line" aria-label="Command line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></pre>
+  <aside id="parse" aria-label="Parse view">
+    <h2>~/line</h2><div data-line>Run a command to see it parsed.</div>
+    <h2>~/tokens</h2><div data-tokens></div>
+    <h2>~/syntax tree</h2><pre data-tree></pre>
+    <h2>~/examples</h2>
+    <div class="examples">
+      <button data-try="cat fruits | sort | uniq -c | sort -rn">cat fruits | sort | uniq -c | sort -rn</button>
+      <button data-try='echo "$USER lives in $HOME" > who.txt'>echo "$USER lives in $HOME" &gt; who.txt</button>
+      <button data-try="cat < who.txt | tr a-z A-Z">cat &lt; who.txt | tr a-z A-Z</button>
+      <button data-try="grep -n parse notes/todo.txt">grep -n parse notes/todo.txt</button>
+      <button data-try="echo '$HOME' &quot;$HOME&quot; $?">echo '$HOME' "$HOME" $?</button>
+      <button data-try="nosuchcommand">nosuchcommand</button>
+      <button data-try="echo $?">echo $?</button>
+      <button data-try="ls | wc -l >> count.txt">ls | wc -l &gt;&gt; count.txt</button>
+    </div>
+  </aside>
+</main>
+<footer><span data-status></span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/minishell">source</a></span></footer>
+<div data-note role="status" hidden></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
