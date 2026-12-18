@@ -8,6 +8,7 @@ description: Build, test and document minishell. Make targets, the bash-comparis
 | Target | What it does |
 |--------|--------------|
 | `make` | build `./minishell` (and `libft`) |
+| `make libft-sync V=x.y.z` | update the vendored [libft](https://github.com/mlrcbsousa/libft), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make run` | build and start the shell |
 | `make test` | compare minishell with bash on every script in `tests/cases/` |
 | `make docker` | build in Ubuntu, run the tests, then open the shell |
