@@ -3,10 +3,11 @@
 // right, each reading the previous one's output, as the C version does with
 // pipe() + fork() per stage. Builtins inside a pipeline run on a copy of the
 // shell state, like a forked child, so `cd /tmp | cat` changes nothing.
-import { Fs, FsError, normalize, seed } from "./fs";
+import { Fs, FsError, normalize } from "./fs";
+import { seed } from "./seed";
 import { lex, expand, Token, SyntaxError } from "./lexer";
 import { parse, Node, ParseError, Redirect } from "./parser";
-import { PROGRAMS, Ctx, Result } from "./programs";
+import { PROGRAMS, Ctx, Result, Ui } from "./programs";
 
 export interface Prepared { tokens: Token[]; tree: Node | null; heredocs: string[]; }
 export interface Output { out: string; err: string; status: number; exit?: number; }
@@ -15,11 +16,13 @@ const BUILTINS = ["echo", "cd", "pwd", "export", "unset", "env", "exit"] as cons
 type Builtin = (typeof BUILTINS)[number];
 const isBuiltin = (s: string): s is Builtin => (BUILTINS as readonly string[]).includes(s);
 
-interface State { cwd: string; env: Map<string, string>; status: number; }
+export interface State { cwd: string; env: Map<string, string>; status: number; }
 
 export class Shell {
   fs: Fs = seed(Object.keys(PROGRAMS));
   state: State = { cwd: "/home/guest", env: new Map(), status: 0 };
+  /** Set by the terminal: the viewer and themes. Absent in scripts' output capture. */
+  ui?: Ui;
 
   constructor() { this.reset(); }
 
@@ -55,7 +58,7 @@ export class Shell {
   }
 
   /** Run a prepared line. heredocBodies are the lines typed for each << in order. */
-  execute(p: Prepared, heredocBodies: string[] = []): Output {
+  execute(p: Prepared, heredocBodies: string[] = [], stdin = "", tty = true): Output {
     if (!p.tree) return { out: "", err: "", status: this.state.status };
     const bodies = heredocBodies.map((b) => this.expandHeredoc(b));
     const res: Output = { out: "", err: "", status: 0 };
@@ -64,11 +67,11 @@ export class Shell {
       if (n.type !== "pipe") { stages.push(n); break; }
       stages.push(n.left);
     }
-    let input = "";
+    let input = stdin;
     stages.forEach((stage, i) => {
       const forked = stages.length > 1;
       const state = forked ? { ...this.state, env: new Map(this.state.env) } : this.state;
-      const r = this.runCommand(stage, input, state, bodies);
+      const r = this.runCommand(stage, input, state, bodies, tty && i === stages.length - 1);
       res.err += r.err;
       if (i === stages.length - 1) { res.out = r.out; res.status = r.code; if (r.exit !== undefined && !forked) res.exit = r.exit; }
       input = r.out;
@@ -81,7 +84,7 @@ export class Shell {
     return body.replace(/\$(\?|[A-Za-z_][A-Za-z0-9_]*)/g, (_, name: string) => (name === "?" ? String(this.state.status) : this.state.env.get(name) ?? ""));
   }
 
-  private runCommand(node: Node, stdin: string, state: State, heredocs: string[]): Result & { exit?: number } {
+  private runCommand(node: Node, stdin: string, state: State, heredocs: string[], last: boolean): Result & { exit?: number } {
     // Collect redirections (execute_redirect_command): inputs and outputs, in order.
     const redirects: { op: Redirect; target: string }[] = [];
     let cmd: Node | null = node;
@@ -105,7 +108,7 @@ export class Shell {
         return { out: "", err: `minishell: ${r.target}: ${(e as Error).message}\n`, code: 1 };
       }
     }
-    const r = this.spawn(cmd.path, cmd.args, input, state);
+    const r = this.spawn(cmd.path, cmd.args, input, state, last && !outFile);
     if (outFile) {
       try { this.fs.write(outFile.path, r.out, true); } catch (e) { return { out: "", err: `minishell: ${outFile.path}: ${(e as Error).message}\n`, code: 1 }; }
       return { ...r, out: "" };
@@ -113,14 +116,16 @@ export class Shell {
     return r;
   }
 
-  private spawn(path: string, args: string[], stdin: string, state: State): Result & { exit?: number } {
+  private spawn(path: string, args: string[], stdin: string, state: State, tty: boolean): Result & { exit?: number } {
     if (isBuiltin(path)) return this.builtin(path, args, state);
-    const ctx: Ctx = { fs: this.fs, cwd: state.cwd, env: state.env };
+    const ctx: Ctx = { fs: this.fs, cwd: state.cwd, env: state.env, tty, ui: this.ui };
     const exec = (file: string) => {
       const e = this.fs.get(file);
       if (!e) return null;
       if (e.kind === "dir") return { out: "", err: `minishell: ${path}: is a directory\n`, code: 126 };
-      if (!e.exec || !PROGRAMS[e.data]) return { out: "", err: `minishell: ${path}: Permission denied\n`, code: 126 };
+      if (!e.exec) return { out: "", err: `minishell: ${path}: Permission denied\n`, code: 126 };
+      if (e.data.startsWith("#!")) return this.script(e.data, stdin, state);
+      if (!PROGRAMS[e.data]) return { out: "", err: `minishell: ${path}: cannot execute binary file\n`, code: 126 };
       return PROGRAMS[e.data](args, stdin, ctx);
     };
     if (path.includes("/")) return exec(normalize(state.cwd, path)) ?? { out: "", err: `minishell: ${path}: No such file or directory\n`, code: 127 };
@@ -179,6 +184,44 @@ export class Shell {
         return { out: "", err: "exit\n", code, exit: code };
       }
     }
+  }
+
+  /**
+   * Run a #! script, as execve would start a new minishell on it: a child
+   * shell with a copy of the environment and the same files. Each line runs
+   * in turn; stdin goes to the first command that reads it. Heredocs are not
+   * supported inside scripts.
+   */
+  private depth = 0;
+  private script(text: string, stdin: string, state: State): Result {
+    if (this.depth > 8) return { out: "", err: "minishell: script nesting too deep\n", code: 126 };
+    const child = Object.create(Shell.prototype) as Shell;
+    child.fs = this.fs;
+    child.depth = this.depth + 1;
+    child.state = { cwd: state.cwd, env: new Map(state.env), status: 0 };
+    child.state.env.set("SHLVL", String(Number(state.env.get("SHLVL") ?? "1") + 1));
+    let out = "", err = "", input = stdin;
+    for (const line of text.split("\n").slice(1)) {
+      if (!line.trim() || line.trimStart().startsWith("#")) continue;
+      try {
+        const p = child.prepare(line);
+        if (p.heredocs.length) { err += "minishell: here-documents are not supported in scripts\n"; child.state.status = 1; continue; }
+        const r = child.execute(p, [], input, false);
+        if (p.tree) input = "";
+        out += r.out; err += r.err;
+        if (r.exit !== undefined) return { out, err, code: r.exit };
+      } catch (e) { err += `minishell: ${(e as Error).message}\n`; child.state.status = 2; }
+    }
+    return { out, err, code: child.state.status };
+  }
+
+  /** Would this word run something? (builtin, program on PATH, or an executable path) */
+  isCommand(word: string): boolean {
+    if (!word) return false;
+    if (isBuiltin(word)) return true;
+    const ok = (p: string) => { const e = this.fs.get(p); return e?.kind === "file" && !!e.exec; };
+    if (word.includes("/")) return ok(normalize(this.state.cwd, word));
+    return (this.state.env.get("PATH") ?? "").split(":").filter(Boolean).some((d) => ok(normalize(this.state.cwd, `${d}/${word}`)));
   }
 
   /** Names for Tab completion: builtins, programs on PATH, then files in the cwd. */

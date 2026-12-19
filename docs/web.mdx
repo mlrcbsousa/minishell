@@ -20,10 +20,33 @@ each line's tokens and syntax tree.
 A browser cannot `fork` or `execve`, so two things are simulated:
 
 - **Programs**: `/bin` holds small TypeScript versions of `ls`, `cat`, `grep`, `wc`, `head`,
-  `tail`, `sort`, `uniq`, `tr`, `rev`, `seq`, `printf`, `touch`, `mkdir`, `rm` and a few more.
-  They are still found through `$PATH`, so `unset PATH` breaks them just like in the real shell.
-- **Files**: an in-memory file system with a home directory and a few files to play with.
-  It resets when you reload.
+  `tail`, `sort`, `uniq`, `tr`, `rev`, `seq`, `printf`, `touch`, `mkdir`, `rm`, `cp`, `mv`,
+  `chmod`, `tree`, `df` and a few more. They are still found through `$PATH`, so `unset PATH`
+  breaks them just like in the real shell.
+- **Files**: a file system saved in your browser (IndexedDB), so what you create is still
+  there after a reload. **Reset** puts the original files back.
+
+## Feels like a real machine
+
+- **Your files stay.** Files, the working directory, exported variables and history are
+  saved after every command. The banner shows your last login.
+- **Real things to read.** `~/projects/minishell` holds the shell's own C sources, so
+  `grep -n lexer_state projects/minishell/src/lexer.c` searches the code you are running.
+  There are dotfiles, `/etc` files and a log, with real dates in `ls -l`.
+- **Viewer and editor.** `less FILE` (or `view`) opens a viewer with line numbers and
+  syntax colours for C, shell scripts, Makefiles and Markdown. **Edit**, or `edit FILE`,
+  switches to an editor; <kbd>Ctrl</kbd>+<kbd>S</kbd> saves. Piped (`less f | wc -l`), it
+  acts like `cat`, as `less` does without a terminal.
+- **Scripts.** A file with a `#!` line and the exec bit runs as a script in a child shell:
+  `chmod +x s.sh` then `./s.sh`. Try `./scripts/hello.sh`.
+- **Colours.** The prompt colours what you type: commands that exist are green, unknown
+  ones red, then strings, `$VARS`, operators and redirect targets. `ls`, `grep` and `tree`
+  colour their output only when it goes to the screen.
+- **Themes.** `system`, `light`, `dark`, `solarized`, `phosphor`, `amber` and `contrast`, from
+  the menu or `theme NAME`. Every text colour is checked at 4.5:1 contrast in the tests.
+
+A shared link replays its commands on fresh files and is never saved, so opening someone's
+link does not touch your files.
 
 Pipeline stages run one after another, each reading the previous one's output. Builtins
 inside a pipeline run on a copy of the shell's state, like a forked child, so
