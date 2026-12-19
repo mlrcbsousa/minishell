@@ -42,7 +42,12 @@ function snapshot(): Session {
 function scheduleSave() {
   if (!persist) return;
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => { save(snapshot()).then(() => document.documentElement.dataset.saved = String(Date.now())); }, 150);
+  document.documentElement.dataset.saved = "pending"; // tests wait for "yes" before reloading
+  saveTimer = window.setTimeout(() => {
+    const snap = snapshot();
+    save(snap).then(() => { if (document.documentElement.dataset.saved === "pending" && !saveTimer) document.documentElement.dataset.saved = "yes"; });
+    saveTimer = 0;
+  }, 150);
 }
 addEventListener("pagehide", () => { if (persist) { clearTimeout(saveTimer); void save(snapshot()); } });
 

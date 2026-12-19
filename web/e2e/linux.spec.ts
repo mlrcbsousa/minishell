@@ -1,0 +1,41 @@
+import { expect, test, Page } from "@playwright/test";
+
+// /demo/linux/: the real C minishell on Linux, emulated in WebAssembly.
+// Skipped when the site was built without the sandbox image.
+
+type Linux = { text(): string; type(s: string): void };
+const screen = (page: Page) => page.evaluate(() => (globalThis as unknown as { linux: Linux }).linux.text());
+async function type(page: Page, line: string) { await page.evaluate((l) => (globalThis as unknown as { linux: Linux }).linux.type(l + "\n"), line); }
+
+test.beforeEach(async ({ page, request }) => {
+  test.skip((await request.get("demo/linux/bzImage", { method: "HEAD" } as never)).status() !== 200, "no sandbox image in this build");
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  (page as unknown as { errors: string[] }).errors = errors;
+  await page.goto("demo/linux/");
+  await expect(page.locator("html")).toHaveAttribute("data-booted", /\d+/, { timeout: 90_000 });
+});
+test.afterEach(async ({ page }) => { expect((page as unknown as { errors: string[] }).errors ?? []).toEqual([]); });
+
+test("boots Linux into the real C minishell @mobile", async ({ page }) => {
+  await expect(page.locator("#boot")).toBeHidden();
+  expect(await screen(page)).toContain("This is the real C minishell");
+  await type(page, "uname -sm");
+  await type(page, "cat fruits | sort | uniq -c | sort -rn | head -n 1");
+  await expect.poll(() => screen(page), { timeout: 20_000 }).toMatch(/Linux i686/);
+  await expect.poll(() => screen(page), { timeout: 20_000 }).toMatch(/3 apple/);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("heredocs, exit status and a fresh shell after exit", async ({ page }) => {
+  await type(page, "cat << EOF");
+  await type(page, "hi $USER");
+  await type(page, "EOF");
+  await type(page, "ls /nope");
+  await type(page, "echo status=$?");
+  await expect.poll(() => screen(page), { timeout: 20_000 }).toMatch(/hi guest[\s\S]*status=[12]/);
+  await type(page, "exit 3");
+  await expect.poll(() => screen(page), { timeout: 20_000 }).toContain("[minishell exited with 3]");
+});

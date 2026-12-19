@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minishell on real Linux, in the browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="A tiny Linux PC emulated in your browser with WebAssembly, booting straight into the real C minishell. No server, nothing leaves your browser.">
+<link rel="canonical" href="__SITE_URL__/demo/linux/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="minishell · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/linux/">
+<meta property="og:title" content="minishell on real Linux, in the browser">
+<meta property="og:description" content="A Linux PC emulated in WebAssembly boots the real C shell in seconds. No server.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="minishell in the browser: a terminal with a pipeline and its syntax tree">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="minishell on real Linux, in the browser">
+<meta name="twitter:description" content="A Linux PC emulated in WebAssembly boots the real C shell in seconds. No server.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("minishell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png" sizes="180x180">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; }
+/*THEMES*/
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+  body { display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--fg); }
+  main { position: relative; min-height: 0; min-width: 0; overflow: hidden; padding: 8px 4px 0 12px; }
+  #term { height: 100%; }
+  #boot { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; font: 14px var(--mono); color: var(--muted-fg); background: var(--bg); padding: 24px; }
+  #boot[hidden] { display: none; }
+  #boot b { color: var(--fg); font-weight: 500; }
+  progress { width: min(320px, 80vw); accent-color: var(--accent); }
+  .keys { display: none; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--border); overflow-x: auto; }
+  .keys button { flex: none; font-size: 15px; padding: 8px 12px; }
+  @media (pointer: coarse) { .keys { display: flex; } }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  /*XTERM_CSS*/
+  .xterm .xterm-viewport { background: transparent !important; } .xterm { font-variant-ligatures: none; }
+  @media (pointer: coarse) { .xterm .xterm-helper-textarea { font-size: 16px !important; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> minishell <span class="path">~/demo/linux</span></span>
+  <nav aria-label="Machine">
+    <button data-restart title="Power-cycle the machine">Restart</button>
+    <a class="btn" href="../" title="The TypeScript port with the parse view">Browser port</a>
+    <a class="btn" href="../../">Docs</a>
+  </nav>
+</header>
+<main>
+  <div id="term" aria-label="Linux terminal"></div>
+  <div id="boot" role="status"><b data-boot-title>Starting a Linux PC in your browser</b><progress data-progress max="1"></progress><span data-boot-detail>Downloading the kernel (about 9 MB, once)</span></div>
+</main>
+<div class="keys" aria-label="Terminal keys">
+  <button data-key="&#9;">Tab</button><button data-key="&#3;">Ctrl+C</button><button data-key="&#4;">Ctrl+D</button>
+  <button data-key="&#27;[A">↑</button><button data-key="&#27;[B">↓</button><button data-key="&#27;[D">←</button><button data-key="&#27;[C">→</button>
+  <button data-key="|">|</button><button data-key="&gt;">&gt;</button><button data-key="$">$</button><button data-key="&#12;">Ctrl+L</button>
+</div>
+<footer><span data-status>Real C minishell on Linux __KERNEL__, emulated by v86 (WebAssembly)</span><span>Build <code data-version>__VERSION__</code> · <a href="../../">docs</a> · <a href="https://github.com/mlrcbsousa/minishell">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
