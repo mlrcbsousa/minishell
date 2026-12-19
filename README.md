@@ -4,7 +4,7 @@ A small Unix shell in C: a hand-written lexer, a recursive-descent parser that b
 
 > Personal learning project, written with [josantos](https://github.com/J0Santos), about how a shell turns a line of text into running processes.
 
-**[Try it in the browser](https://mlrcbsousa.github.io/minishell/demo/)** · **[Documentation](https://mlrcbsousa.github.io/minishell/)**
+**[Try it in the browser](https://mlrcbsousa.github.io/minishell/demo/)** · **[Documentation](https://mlrcbsousa.github.io/minishell/)** · **[Real Linux in the browser](https://mlrcbsousa.github.io/minishell/demo/linux/)**
 
 [![Tests](https://github.com/mlrcbsousa/minishell/actions/workflows/test.yml/badge.svg)](https://github.com/mlrcbsousa/minishell/actions/workflows/test.yml)
 [![Docs](https://github.com/mlrcbsousa/minishell/actions/workflows/pages.yml/badge.svg)](https://github.com/mlrcbsousa/minishell/actions/workflows/pages.yml)

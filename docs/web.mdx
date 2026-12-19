@@ -45,6 +45,17 @@ A browser cannot `fork` or `execve`, so two things are simulated:
 - **Themes.** `system`, `light`, `dark`, `solarized`, `phosphor`, `amber` and `contrast`, from
   the menu or `theme NAME`. Every text colour is checked at 4.5:1 contrast in the tests.
 
+## Real Linux, in the browser
+
+[Open it](demo/linux/): the **real C minishell**, compiled for i386 and started by a tiny
+Linux that a PC emulator ([v86](https://github.com/copy/v86), WebAssembly) boots in your
+browser. It is the closest thing to a container without a server: a fresh machine per
+visit, about 11 MB downloaded once, prompt in about 4 seconds. Programs come from busybox.
+
+`sandbox/build.sh` builds the kernel and the initrd in an `i386/ubuntu:bionic` container
+(Ubuntu 18.04 is the last release with i386 kernels). CI builds it before the site, and the
+Playwright tests boot it and run pipes and heredocs through the real binary.
+
 A shared link replays its commands on fresh files and is never saved, so opening someone's
 link does not touch your files.
 

@@ -1,6 +1,6 @@
 // Build one self-contained index.html: type-check, bundle with esbuild,
 // inline the bundle into the page, stamp the version.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 
@@ -42,6 +42,23 @@ const html = readFileSync("index.template.html", "utf8")
   .replace("__SHA__", sha)
   .replaceAll("__SITE_URL__", siteUrl);
 writeFileSync("dist/index.html", html);
+
+// /demo/linux/: the real C minishell on Linux in v86. Needs the image from
+// sandbox/build.sh; without it the page is skipped (the port still builds).
+if (existsSync("../sandbox/out/bzImage")) {
+  mkdirSync("dist/linux", { recursive: true });
+  const lin = await build({ entryPoints: ["src/linux.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022", external: ["crypto", "node:crypto", "fs", "node:fs/promises", "path", "node:path", "perf_hooks", "ws", "url", "node:url"] });
+  const themes = /  \/\* Themes,[\s\S]*?\n(?=  \* \{)/.exec(readFileSync("index.template.html", "utf8"))?.[0] ?? "";
+  const kernel = (execFileSync("sh", ["-c", "file -b ../sandbox/out/bzImage | sed -n 's/.*version \\([^ ]*\\).*/\\1/p'"], { encoding: "utf8" }).trim()) || "4.15";
+  const page = readFileSync("linux.template.html", "utf8")
+    .replace("/*THEMES*/", () => themes)
+    .replace("/*XTERM_CSS*/", () => readFileSync("node_modules/@xterm/xterm/css/xterm.css", "utf8"))
+    .replace("/*BUNDLE*/", () => lin.outputFiles[0].text.replace(/<\/script/g, "<\\/script"))
+    .replaceAll("__VERSION__", version).replace("__SHA__", sha).replaceAll("__SITE_URL__", siteUrl).replace("__KERNEL__", kernel);
+  writeFileSync("dist/linux/index.html", page);
+  for (const [from, to] of [["../sandbox/out/bzImage", "bzImage"], ["../sandbox/out/initrd.gz", "initrd.gz"], ["../sandbox/bios/seabios.bin", "seabios.bin"], ["../sandbox/bios/vgabios.bin", "vgabios.bin"], ["node_modules/v86/build/v86.wasm", "v86.wasm"]]) copyFileSync(from, `dist/linux/${to}`);
+  console.log("dist/linux/index.html", kernel, page.length, "bytes");
+} else console.log("dist/linux skipped: run sh sandbox/build.sh first");
 copyFileSync("../docs/assets/og-demo.jpg", "dist/og.jpg"); // link-preview card
 writeFileSync("dist/version.json", JSON.stringify(stamp, null, 2) + "\n");
 console.log("dist/index.html", version, html.length, "bytes");

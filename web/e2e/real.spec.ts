@@ -11,8 +11,7 @@ async function run(page: Page, ...lines: string[]) {
 const screen = (page: Page) => page.locator("#screen");
 /** Wait for the debounced save, then reload. */
 async function reload(page: Page) {
-  const before = await page.evaluate(() => document.documentElement.dataset.saved ?? "0");
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.saved ?? "0")).not.toBe(before);
+  await expect(page.locator("html")).toHaveAttribute("data-saved", "yes");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
 }
