@@ -4,6 +4,10 @@
 // "> " until the delimiter line, as in src/run_1.c.
 import { Shell, Prepared } from "./shell";
 import { render } from "./parser";
+import { shellLine, toNodes } from "./highlight";
+
+// ANSI SGR colours that programs print (ls, grep, tree) -> CSS classes.
+const SGR: Record<string, string> = { "1": "a-bold", "31": "a-red", "32": "a-green", "33": "a-yellow", "34": "a-blue", "35": "a-magenta", "36": "a-cyan" };
 
 export const PROMPT = "~$ ";
 
@@ -18,8 +22,17 @@ export class Terminal {
   private heredoc: { p: Prepared; line: string; bodies: string[]; current: string[] } | null = null;
   private exited = false;
 
+  private hl: HTMLElement;
+
   constructor(private screen: HTMLElement, private input: HTMLInputElement, private promptEl: HTMLElement, private events: TermEvents = {}) {
-    input.addEventListener("keydown", (e) => this.key(e));
+    // Live colouring: a layer behind the input shows the same text in colour;
+    // the input's own text is transparent, its caret and selection stay.
+    this.hl = input.parentElement!.querySelector<HTMLElement>(".hl")!;
+    const sync = () => this.paintInput();
+    input.addEventListener("input", sync);
+    input.addEventListener("scroll", () => { this.hl.scrollLeft = input.scrollLeft; });
+    input.addEventListener("keyup", () => { this.hl.scrollLeft = input.scrollLeft; });
+    input.addEventListener("keydown", (e) => { this.key(e); queueMicrotask(sync); });
     input.addEventListener("paste", (e) => {
       const text = e.clipboardData?.getData("text") ?? "";
       if (!text.includes("\n")) return;
@@ -31,12 +44,36 @@ export class Terminal {
     screen.addEventListener("click", () => { if (!getSelection()?.toString()) input.focus(); });
   }
 
+  paintInput() {
+    const v = this.input.value;
+    this.hl.replaceChildren(...toNodes(this.heredoc ? [["", v]] : shellLine(v, (w) => this.shell.isCommand(w))), document.createTextNode(" "));
+    this.hl.scrollLeft = this.input.scrollLeft;
+  }
+
   print(text: string, cls = "") {
     if (!text) return;
     if (text.includes("\x1b[clear]")) { this.clear(); text = text.replaceAll("\x1b[clear]", ""); if (!text) return; }
+    const frag = document.createDocumentFragment();
+    let classes: string[] = [];
+    let plain = "";
+    for (const [i, part] of text.split(/\x1b\[([\d;]*)m/).entries()) {
+      if (i % 2) { classes = part === "0" || part === "" ? [] : [...classes, ...part.split(";").map((c) => SGR[c]).filter(Boolean)]; continue; }
+      if (!part) continue;
+      const span = document.createElement("span");
+      span.className = [cls, ...classes].filter(Boolean).join(" ");
+      span.textContent = part;
+      frag.append(span);
+      plain += part;
+    }
+    this.screen.insertBefore(frag, this.screen.lastElementChild);
+    this.transcript += plain;
+    this.scroll();
+  }
+
+  private printNodes(nodes: Node[], text: string, cls: string) {
     const span = document.createElement("span");
-    if (cls) span.className = cls;
-    span.textContent = text;
+    span.className = cls;
+    span.append(...nodes);
     this.screen.insertBefore(span, this.screen.lastElementChild);
     this.transcript += text;
     this.scroll();
@@ -49,7 +86,8 @@ export class Terminal {
   private echo(line: string) {
     const p = this.promptEl.textContent ?? "";
     this.print(p, "prompt");
-    this.print(line + "\n", "cmd");
+    if (this.heredoc) { this.print(line + "\n", "cmd"); return; }
+    this.printNodes([...toNodes(shellLine(line, (w) => this.shell.isCommand(w))), document.createTextNode("\n")], line + "\n", "cmd");
   }
 
   /** Run one line as if typed. */
@@ -91,6 +129,9 @@ export class Terminal {
       this.setPrompt("");
     }
   }
+
+  /** Restore saved history (Up arrow walks it). */
+  loadHistory(lines: string[]) { this.history.splice(0, this.history.length, ...lines.slice(-500)); this.hIndex = this.history.length; }
 
   restart() {
     this.exited = false;

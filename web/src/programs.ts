@@ -1,15 +1,32 @@
 // The programs in /bin. In the C shell these are real binaries found through
 // PATH and started with fork + execve; here each is a small function that
 // takes argv and stdin and returns stdout, stderr and an exit code.
-import { Fs, FsError, normalize } from "./fs";
+import { Fs, FsError, Entry, normalize } from "./fs";
 
-export interface Ctx { fs: Fs; cwd: string; env: Map<string, string>; }
+/** What a program can ask of the page: open the viewer, switch theme. */
+export interface Ui {
+  open(title: string, text: string, path: string | null, edit: boolean): void;
+  theme(name?: string): { current: string; names: string[]; ok: boolean };
+}
+/** tty: stdout is the screen (last stage, no redirection), so colour and the viewer are allowed. */
+export interface Ctx { fs: Fs; cwd: string; env: Map<string, string>; tty?: boolean; ui?: Ui; }
 export interface Result { out: string; err: string; code: number; }
 type Program = (args: string[], stdin: string, ctx: Ctx) => Result;
 
 const ok = (out = ""): Result => ({ out, err: "", code: 0 });
 const lines = (s: string) => (s.endsWith("\n") ? s.slice(0, -1) : s).split("\n").filter((_, i, a) => !(a.length === 1 && a[0] === ""));
 const joined = (l: string[]) => (l.length ? l.join("\n") + "\n" : "");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** ls -l date: "Mar 12 16:56" this year, "Mar 12  2022" otherwise, like coreutils. */
+function lsDate(t: number) {
+  const d = new Date(t), p = (n: number) => String(n).padStart(2, "0");
+  const recent = Date.now() - t < 182 * 864e5;
+  return `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${recent ? `${p(d.getHours())}:${p(d.getMinutes())}` : ` ${d.getFullYear()}`}`;
+}
+/** ANSI colour, only when writing to the screen. */
+const paint = (ctx: Ctx, code: string, s: string) => (ctx.tty ? `\x1b[${code}m${s}\x1b[0m` : s);
+const colourOf = (e: Entry | undefined) => (e?.kind === "dir" ? "1;34" : e?.exec ? "1;32" : "");
+const err = (msg: string, code = 1): Result => ({ out: "", err: msg, code });
 
 /** Split leading -abc flags from operands. "-n 5" style values are read by the program. */
 function flags(args: string[], withValue = ""): [Set<string>, Map<string, string>, string[]] {
@@ -52,15 +69,18 @@ export const PROGRAMS: Record<string, Program> = {
       if (!f.has("a")) names = names.filter((n) => !n.startsWith("."));
       else if (e.kind === "dir") names = [".", "..", ...names];
       if (targets.length > 1 && e.kind === "dir") out += `${i ? "\n" : ""}${p}:\n`;
+      const entry = (n: string) => (e.kind === "dir" ? ctx.fs.get(normalize(abs, n)) : e);
+      const name = (n: string) => { const c = colourOf(entry(n)); return c ? paint(ctx, c, n) : n; };
       if (f.has("l")) {
-        out += names.map((n) => {
-          const c = e.kind === "dir" ? ctx.fs.get(normalize(abs, n)) : e;
+        out += `total ${names.length * 4}\n` + names.map((n) => {
+          const c = entry(n);
           const dir = c?.kind === "dir";
-          const size = c && c.kind === "file" ? c.data.length : 4096;
+          const size = c && c.kind === "file" ? new TextEncoder().encode(c.data).length : 4096;
           const mode = dir ? "drwxr-xr-x" : c && c.kind === "file" && c.exec ? "-rwxr-xr-x" : "-rw-r--r--";
-          return `${mode} 1 guest guest ${String(size).padStart(5)} Dec 18 12:00 ${n}`;
+          const owner = abs.startsWith("/home/guest") ? "guest guest" : "root  root ";
+          return `${mode} ${dir ? 2 : 1} ${owner} ${String(size).padStart(5)} ${lsDate(c?.mtime ?? Date.now())} ${name(n)}`;
         }).join("\n") + (names.length ? "\n" : "");
-      } else out += joined(names);
+      } else out += ctx.tty && !f.has("1") ? (names.length ? names.map(name).join("  ") + "\n" : "") : joined(names);
     });
     return { out, err, code };
   },
@@ -96,7 +116,10 @@ export const PROGRAMS: Record<string, Program> = {
       const matched = lines(d).map((l, n) => [l, n + 1] as const).filter(([l]) => re.test(l) !== f.has("v"));
       hits += matched.length;
       if (f.has("c")) out += `${prefix}${matched.length}\n`;
-      else out += matched.map(([l, n]) => `${prefix}${f.has("n") ? `${n}:` : ""}${l}\n`).join("");
+      else out += matched.map(([l, n]) => {
+        const shown = ctx.tty && !f.has("v") ? l.replace(new RegExp(re.source, re.flags + "g"), (m) => (m ? paint(ctx, "1;31", m) : m)) : l;
+        return `${prefix ? paint(ctx, "35", prefix) : ""}${f.has("n") ? `${paint(ctx, "32", String(n))}:` : ""}${shown}\n`;
+      }).join("");
     });
     return { out, err, code: code || (hits ? 0 : 1) };
   },
@@ -150,7 +173,7 @@ export const PROGRAMS: Record<string, Program> = {
     let err = "", code = 0;
     for (const a of args) {
       const p = normalize(ctx.cwd, a);
-      try { if (!ctx.fs.get(p)) ctx.fs.write(p, ""); } catch (e) { err += `touch: cannot touch '${a}': ${(e as Error).message}\n`; code = 1; }
+      try { ctx.fs.touch(p); } catch (e) { err += `touch: cannot touch '${a}': ${(e as Error).message}\n`; code = 1; }
     }
     return { out: "", err, code };
   },
@@ -186,6 +209,89 @@ export const PROGRAMS: Record<string, Program> = {
     for (let x = from; step > 0 ? x <= to : x >= to; x += step) { out.push(x); if (out.length > 10000) break; }
     return ok(joined(out.map(String)));
   },
+  cp(args, _in, ctx) {
+    const [f, , paths] = flags(args);
+    if (paths.length < 2) return err("cp: missing destination file operand\n");
+    const dest = paths.pop()!;
+    const dAbs = normalize(ctx.cwd, dest);
+    const dIsDir = ctx.fs.get(dAbs)?.kind === "dir";
+    if (paths.length > 1 && !dIsDir) return err(`cp: target '${dest}' is not a directory\n`);
+    let e = "", code = 0;
+    const clone = (x: Entry): Entry => x.kind === "file" ? { ...x, mtime: Date.now() } : { kind: "dir", mtime: Date.now(), children: new Map([...x.children].map(([k, v]) => [k, clone(v)])) };
+    for (const src of paths) {
+      const s = ctx.fs.get(normalize(ctx.cwd, src));
+      if (!s) { e += `cp: cannot stat '${src}': No such file or directory\n`; code = 1; continue; }
+      if (s.kind === "dir" && !f.has("r") && !f.has("R")) { e += `cp: -r not specified; omitting directory '${src}'\n`; code = 1; continue; }
+      try { ctx.fs.put(dIsDir ? normalize(dAbs, src.split("/").filter(Boolean).pop()!) : dAbs, clone(s)); }
+      catch (x) { e += `cp: cannot create '${dest}': ${(x as Error).message}\n`; code = 1; }
+    }
+    return { out: "", err: e, code };
+  },
+  mv(args, _in, ctx) {
+    const [, , paths] = flags(args);
+    if (paths.length < 2) return err("mv: missing destination file operand\n");
+    const dest = paths.pop()!;
+    const dAbs = normalize(ctx.cwd, dest);
+    const dIsDir = ctx.fs.get(dAbs)?.kind === "dir";
+    let e = "", code = 0;
+    for (const src of paths) {
+      const sAbs = normalize(ctx.cwd, src);
+      const s = ctx.fs.get(sAbs);
+      if (!s) { e += `mv: cannot stat '${src}': No such file or directory\n`; code = 1; continue; }
+      const to = dIsDir ? normalize(dAbs, sAbs.split("/").pop()!) : dAbs;
+      if (to === sAbs) continue;
+      if (to.startsWith(sAbs + "/")) { e += `mv: cannot move '${src}' to a subdirectory of itself\n`; code = 1; continue; }
+      try { ctx.fs.put(to, s); ctx.fs.remove(sAbs, true); }
+      catch (x) { e += `mv: cannot move '${src}': ${(x as Error).message}\n`; code = 1; }
+    }
+    return { out: "", err: e, code };
+  },
+  chmod(args, _in, ctx) {
+    const [mode, ...files] = args;
+    if (!mode || !files.length) return err("usage: chmod +x|-x|755|644 file ...\n");
+    const on = /^\+x$|^[ugoa]*\+x$|^[0-7]*[1357][0-7]*$/.test(mode), off = /^-x$|^[ugoa]*-x$|^[0-7]*[0246][0246]$/.test(mode);
+    if (!on && !off) return err(`chmod: invalid mode: '${mode}'\n`);
+    let e = "", code = 0;
+    for (const f of files) {
+      const x = ctx.fs.get(normalize(ctx.cwd, f));
+      if (!x) { e += `chmod: cannot access '${f}': No such file or directory\n`; code = 1; continue; }
+      if (x.kind === "file") { x.exec = on; x.mtime = Date.now(); }
+    }
+    return { out: "", err: e, code };
+  },
+  tree(args, _in, ctx) {
+    const [, , [p = "."]] = flags(args);
+    const root = ctx.fs.get(normalize(ctx.cwd, p));
+    if (!root || root.kind !== "dir") return err(`${p} [error opening dir]\n`, 2);
+    let dirs = 0, files = 0;
+    const walk = (e: Entry & { kind: "dir" }, pad: string): string => {
+      const names = [...e.children.keys()].filter((n) => !n.startsWith(".")).sort();
+      return names.map((n, i) => {
+        const c = e.children.get(n)!, last = i === names.length - 1;
+        if (c.kind === "dir") dirs++; else files++;
+        const line = `${pad}${last ? "└── " : "├── "}${colourOf(c) ? paint(ctx, colourOf(c), n) : n}\n`;
+        return line + (c.kind === "dir" ? walk(c, pad + (last ? "    " : "│   ")) : "");
+      }).join("");
+    };
+    const body = walk(root, "");
+    return ok(`${paint(ctx, "1;34", p)}\n${body}\n${dirs} director${dirs === 1 ? "y" : "ies"}, ${files} file${files === 1 ? "" : "s"}\n`);
+  },
+  df(_a, _i, ctx) {
+    const used = Math.ceil(ctx.fs.size() / 1024), total = 5 * 1024;
+    return ok(`Filesystem     1K-blocks  Used Available Use% Mounted on\nbrowser            ${total}  ${String(used).padStart(4)}      ${String(total - used).padStart(4)}  ${String(Math.round((used / total) * 100)).padStart(2)}% /\n`);
+  },
+  less(args, stdin, ctx) { return view("less", args, stdin, ctx, false); },
+  view(args, stdin, ctx) { return view("view", args, stdin, ctx, false); },
+  edit(args, stdin, ctx) { return view("edit", args, stdin, ctx, true); },
+  nano(args, stdin, ctx) { return view("nano", args, stdin, ctx, true); },
+  theme(args, _in, ctx) {
+    if (!ctx.ui) return err("theme: no screen\n");
+    const want = args[0] === "list" ? undefined : args[0];
+    const r = ctx.ui.theme(want);
+    if (want && !r.ok) return err(`theme: unknown theme '${want}'. Try: ${r.names.join(" ")}\n`);
+    if (want) return ok();
+    return ok(r.names.map((n) => (n === r.current ? `* ${paint(ctx, "1;32", n)}` : `  ${n}`)).join("\n") + "\n");
+  },
   true: () => ok(),
   false: () => ({ out: "", err: "", code: 1 }),
   whoami: (_a, _i, ctx) => ok(`${ctx.env.get("USER") ?? "guest"}\n`),
@@ -205,9 +311,36 @@ export const PROGRAMS: Record<string, Program> = {
     "",
     "Programs in /bin: " + Object.keys(PROGRAMS).sort().join(" "),
     "",
+    "Files: less FILE to read, edit FILE to change, chmod +x FILE then ./FILE runs a #! script.",
+    "Looks: theme list, theme NAME. Your files are saved in this browser; Reset wipes them.",
+    "",
     "Keys: Up/Down history, Tab completes, Ctrl+C cancels, Ctrl+L clears, Ctrl+D exits.",
     "",
   ].join("\n")),
 };
+
+/** less/view/edit: open the viewer when on the screen, else behave like cat. */
+function view(name: string, args: string[], stdin: string, ctx: Ctx, edit: boolean): Result {
+  const [, , files] = flags(args);
+  const file = files[0];
+  if (!ctx.tty || !ctx.ui) {
+    if (edit) return err(`${name}: standard output is not a terminal\n`);
+    const [data, e, code] = inputs(name, files, stdin, ctx);
+    return { out: data.join(""), err: e, code };
+  }
+  if (!file) {
+    if (edit || !stdin) return err(`${name}: missing filename ("${name} FILE")\n`);
+    ctx.ui.open("(standard input)", stdin, null, false);
+    return ok();
+  }
+  const path = normalize(ctx.cwd, file);
+  const e = ctx.fs.get(path);
+  if (e?.kind === "dir") return err(`${name}: ${file}: Is a directory\n`);
+  if (!e && !edit) return err(`${name}: ${file}: No such file or directory\n`);
+  if (edit && path.startsWith("/bin/")) return err(`${name}: ${file}: Read-only file system\n`);
+  if (edit && !e) { try { ctx.fs.write(path, ""); } catch (x) { return err(`${name}: ${file}: ${(x as Error).message}\n`); } }
+  ctx.ui.open(file, e?.kind === "file" ? e.data : "", path, edit);
+  return ok();
+}
 
 export { FsError };

@@ -26,15 +26,22 @@
 <meta name="author" content="Manuel Sousa">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<script>/* Theme before first paint, so a saved theme never flashes the default. */try{var t=localStorage.getItem("minishell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
 <meta name="claude:search" content="A terminal in the browser running a small Unix shell ported from C to TypeScript, with a side panel that shows the tokens and syntax tree of each command, example buttons, share link and transcript download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --pop: #fff;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --pop: #141417; } }
+  :root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; }
+  /* Themes, one table: e2e/themes.spec.ts checks every text colour is 4.5:1 on its background. */
+  :root, :root[data-theme="light"] { color-scheme: light; --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #62626a; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --pop: #ffffff; --sy-cmd: #13703f; --sy-bad: #b3261e; --sy-str: #7d5200; --sy-var: #7f25bd; --sy-op: #1d3fd8; --sy-path: #0a6280; --sy-flag: #55555e; --sy-com: #62626a; --sy-kw: #1d3fd8; --sy-pre: #7f25bd; --sy-num: #9a3c08; --sy-fn: #13703f; --a-red: #b3261e; --a-green: #13703f; --a-yellow: #7d5200; --a-blue: #1d3fd8; --a-magenta: #7f25bd; --a-cyan: #0a6280; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) { color-scheme: dark; --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #8b8b93; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --pop: #141417; --sy-cmd: #6fdc8c; --sy-bad: #ff8a80; --sy-str: #f2c36b; --sy-var: #d4a6ff; --sy-op: #7b93ff; --sy-path: #6cd4f0; --sy-flag: #a1a1a8; --sy-com: #8b8b93; --sy-kw: #7b93ff; --sy-pre: #d4a6ff; --sy-num: #ffab70; --sy-fn: #6fdc8c; --a-red: #ff8a80; --a-green: #6fdc8c; --a-yellow: #f2c36b; --a-blue: #7b93ff; --a-magenta: #d4a6ff; --a-cyan: #6cd4f0; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #8b8b93; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --pop: #141417; --sy-cmd: #6fdc8c; --sy-bad: #ff8a80; --sy-str: #f2c36b; --sy-var: #d4a6ff; --sy-op: #7b93ff; --sy-path: #6cd4f0; --sy-flag: #a1a1a8; --sy-com: #8b8b93; --sy-kw: #7b93ff; --sy-pre: #d4a6ff; --sy-num: #ffab70; --sy-fn: #6fdc8c; --a-red: #ff8a80; --a-green: #6fdc8c; --a-yellow: #f2c36b; --a-blue: #7b93ff; --a-magenta: #d4a6ff; --a-cyan: #6cd4f0; }
+  :root[data-theme="solarized"] { color-scheme: dark; --bg: #002b36; --fg: #c5d1d1; --muted: #073642; --muted-fg: #93a1a1; --faint: #8a9a9c; --border: #0f4552; --accent: #4ba3e3; --err: #f2625d; --pop: #073642; --sy-cmd: #a4b81c; --sy-bad: #f2625d; --sy-str: #d0aa2a; --sy-var: #e8659f; --sy-op: #4ba3e3; --sy-path: #35b8ad; --sy-flag: #93a1a1; --sy-com: #8a9a9c; --sy-kw: #4ba3e3; --sy-pre: #9a9fe6; --sy-num: #e98050; --sy-fn: #a4b81c; --a-red: #f2625d; --a-green: #a4b81c; --a-yellow: #d0aa2a; --a-blue: #4ba3e3; --a-magenta: #e8659f; --a-cyan: #35b8ad; }
+  :root[data-theme="phosphor"] { color-scheme: dark; --bg: #030a04; --fg: #7dff9a; --muted: #0a170c; --muted-fg: #56c46e; --faint: #4aa85e; --border: #123d1b; --accent: #c4ffd0; --err: #ff8f7a; --pop: #0a170c; --sy-cmd: #d2ffdb; --sy-bad: #ff8f7a; --sy-str: #d6ff7d; --sy-var: #5fffd7; --sy-op: #c4ffd0; --sy-path: #9dffb3; --sy-flag: #56c46e; --sy-com: #4aa85e; --sy-kw: #d2ffdb; --sy-pre: #5fffd7; --sy-num: #d6ff7d; --sy-fn: #d2ffdb; --a-red: #ff8f7a; --a-green: #d2ffdb; --a-yellow: #d6ff7d; --a-blue: #9dffb3; --a-magenta: #5fffd7; --a-cyan: #5fffd7; }
+  :root[data-theme="amber"] { color-scheme: dark; --bg: #0f0900; --fg: #ffb000; --muted: #1c1200; --muted-fg: #d08f00; --faint: #b77f0a; --border: #3a2600; --accent: #ffd27a; --err: #ff7a5c; --pop: #1c1200; --sy-cmd: #ffe2a6; --sy-bad: #ff7a5c; --sy-str: #ffd27a; --sy-var: #ffc94d; --sy-op: #ffe2a6; --sy-path: #ffcf66; --sy-flag: #d08f00; --sy-com: #b77f0a; --sy-kw: #ffe2a6; --sy-pre: #ffc94d; --sy-num: #ffd27a; --sy-fn: #ffe2a6; --a-red: #ff7a5c; --a-green: #ffe2a6; --a-yellow: #ffd27a; --a-blue: #ffcf66; --a-magenta: #ffc94d; --a-cyan: #ffcf66; }
+  :root[data-theme="contrast"] { color-scheme: dark; --bg: #000000; --fg: #ffffff; --muted: #111111; --muted-fg: #dddddd; --faint: #c8c8c8; --border: #ffffff; --accent: #00e5ff; --err: #ff6b6b; --pop: #000000; --sy-cmd: #5dff5d; --sy-bad: #ff6b6b; --sy-str: #ffff00; --sy-var: #ff9cff; --sy-op: #00e5ff; --sy-path: #7fdfff; --sy-flag: #dddddd; --sy-com: #c8c8c8; --sy-kw: #00e5ff; --sy-pre: #ff9cff; --sy-num: #ffb86b; --sy-fn: #5dff5d; --a-red: #ff6b6b; --a-green: #5dff5d; --a-yellow: #ffff00; --a-blue: #7fb2ff; --a-magenta: #ff9cff; --a-cyan: #00e5ff; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; }
@@ -50,9 +57,37 @@
   #screen { margin: 0; padding: 16px; overflow: auto; font: 14px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; cursor: text; }
   #screen .prompt { color: var(--accent); } #screen .err { color: var(--err); } #screen .note { color: var(--faint); }
   .input { display: flex; } #prompt { color: var(--accent); white-space: pre; }
-  #line { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; caret-color: var(--accent); }
+  .field { position: relative; flex: 1; min-width: 0; }
+  #line { position: relative; width: 100%; font: inherit; color: transparent; background: transparent; border: 0; outline: none; padding: 0; caret-color: var(--accent); }
+  #line::selection { color: transparent; background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .hl { position: absolute; inset: 0; overflow: hidden; white-space: pre; pointer-events: none; color: var(--fg); }
+  /* Syntax and ANSI colours: the same classes in the prompt, the transcript and the viewer. */
+  .sy-cmd { color: var(--sy-cmd); } .sy-bad { color: var(--sy-bad); text-decoration: underline wavy; text-underline-offset: 3px; } .sy-str { color: var(--sy-str); }
+  .sy-var { color: var(--sy-var); } .sy-op, .sy-redir { color: var(--sy-op); font-weight: 600; } .sy-path { color: var(--sy-path); text-decoration: underline; text-underline-offset: 3px; }
+  .sy-flag { color: var(--sy-flag); } .sy-com { color: var(--sy-com); font-style: italic; } .sy-kw { color: var(--sy-kw); } .sy-pre { color: var(--sy-pre); }
+  .sy-num { color: var(--sy-num); } .sy-fn { color: var(--sy-fn); }
+  .a-bold { font-weight: 600; } .a-red { color: var(--a-red); } .a-green { color: var(--a-green); } .a-yellow { color: var(--a-yellow); }
+  .a-blue { color: var(--a-blue); } .a-magenta { color: var(--a-magenta); } .a-cyan { color: var(--a-cyan); }
+  #screen .cmd { color: var(--fg); }
+  select { font: 13px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+  /* Viewer: full screen on phones, a large sheet on desktop. */
+  #viewer { width: min(1100px, 100vw); height: min(90dvh, 100dvh); max-width: 100vw; max-height: 100dvh; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--fg); }
+  #viewer[open] { display: grid; grid-template-rows: auto 1fr; }
+  #viewer::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(2px); }
+  #viewer header { border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 6px 12px; }
+  [data-v-title] { font: 600 14px var(--mono); overflow-wrap: anywhere; } [data-v-info] { font: 12px var(--mono); color: var(--muted-fg); }
+  #viewer nav { margin-left: auto; }
+  [data-v-scroll] { overflow: auto; min-height: 0; display: grid; grid-template-columns: auto 1fr; font: 13px/1.6 var(--mono); outline: none; }
+  [data-v-gutter] { margin: 0; padding: 12px 10px 12px 12px; text-align: right; color: var(--faint); user-select: none; border-right: 1px solid var(--border); position: sticky; left: 0; background: var(--bg); }
+  [data-v-gutter], [data-v-code] { font: inherit; }
+  #screen, [data-v-scroll], [data-v-area], .field { font-variant-ligatures: none; }
+  [data-v-code] { margin: 0; padding: 12px; white-space: pre; tab-size: 4; }
+  #viewer.wrap [data-v-code] { white-space: pre-wrap; overflow-wrap: anywhere; } #viewer.wrap [data-v-gutter] { display: none; } #viewer.wrap [data-v-scroll] { grid-template-columns: 1fr; }
+  [data-v-area] { display: none; margin: 0; width: 100%; height: 100%; resize: none; border: 0; outline: none; padding: 12px; font: 13px/1.6 var(--mono); color: var(--fg); background: var(--bg); tab-size: 4; white-space: pre; }
+  #viewer.editing [data-v-scroll] { display: none; } #viewer.editing [data-v-area] { display: block; }
+  @media (max-width: 699px) { #viewer { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } }
   /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
-  @media (pointer: coarse) { #screen { font-size: 16px; } input, select, textarea { font-size: max(16px, 1em); } }
+  @media (pointer: coarse) { #screen { font-size: 16px; } input, select, textarea, [data-v-scroll], [data-v-area] { font-size: max(16px, 1em); } }
   #parse { border-left: 1px solid var(--border); padding: 16px; overflow: auto; font: 13px/1.55 var(--mono); }
   #parse h2 { font: 500 12px var(--mono); color: var(--muted-fg); margin: 18px 0 8px; } #parse h2:first-child { margin-top: 0; }
   [data-line] { white-space: pre-wrap; word-break: break-word; }
@@ -75,12 +110,13 @@
     <button data-parse title="Show the tokens and syntax tree of each line">Parse view</button>
     <button data-share title="Copy a link that replays your commands">Share</button>
     <button data-save title="Download the transcript">Save</button>
-    <button data-reset title="New shell, fresh files">Reset</button>
+    <button data-reset title="New shell, and put the files back as they were">Reset</button>
+    <select data-theme-pick aria-label="Theme" title="Theme (or type: theme NAME)"></select>
     <a class="btn" href="../">Docs</a>
   </nav>
 </header>
 <main>
-  <pre id="screen" role="log" aria-live="polite" aria-label="Terminal output"><div class="input"><span id="prompt"></span><input id="line" aria-label="Command line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></pre>
+  <pre id="screen" role="log" aria-live="polite" aria-label="Terminal output"><div class="input"><span id="prompt"></span><span class="field"><span class="hl" aria-hidden="true"></span><input id="line" aria-label="Command line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></span></div></pre>
   <aside id="parse" aria-label="Parse view">
     <h2>~/line</h2><div data-line>Run a command to see it parsed.</div>
     <h2>~/tokens</h2><div data-tokens></div>
@@ -95,11 +131,27 @@
       <button data-try="nosuchcommand">nosuchcommand</button>
       <button data-try="echo $?">echo $?</button>
       <button data-try="ls | wc -l >> count.txt">ls | wc -l &gt;&gt; count.txt</button>
+      <button data-try="tree projects">tree projects</button>
+      <button data-try="less projects/minishell/src/lexer.c">less projects/minishell/src/lexer.c</button>
+      <button data-try="./scripts/hello.sh">./scripts/hello.sh</button>
+      <button data-try="theme list">theme list</button>
     </div>
   </aside>
 </main>
 <footer><span data-status></span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/minishell">source</a></span></footer>
 <div data-note role="status" hidden></div>
+<dialog id="viewer" aria-label="File viewer">
+  <header><span data-v-title></span><span data-v-info></span>
+    <nav aria-label="Viewer">
+      <button data-v-wrap aria-pressed="false" title="Wrap long lines">Wrap</button>
+      <button data-v-edit aria-pressed="false" title="Edit this file">Edit</button>
+      <button data-v-save hidden title="Save (Ctrl+S)">Save</button>
+      <button data-v-close title="Close (q or Esc)">Close</button>
+    </nav>
+  </header>
+  <div data-v-scroll tabindex="0"><pre data-v-gutter aria-hidden="true"></pre><pre data-v-code></pre></div>
+  <textarea data-v-area aria-label="File contents" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+</dialog>
 <script>/*BUNDLE*/</script>
 </body>
 </html>
