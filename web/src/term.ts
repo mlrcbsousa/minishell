@@ -168,7 +168,9 @@ export class Terminal {
       if (this.hIndex === this.history.length) this.draft = input.value;
       this.hIndex = Math.max(0, Math.min(this.history.length, this.hIndex + (e.key === "ArrowUp" ? -1 : 1)));
       input.value = this.hIndex === this.history.length ? this.draft : this.history[this.hIndex];
-      requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
+      // Caret to the end now, not in a later frame: a deferred move could land after
+      // the next keystroke or select-all and put typed text in the wrong place.
+      input.setSelectionRange(input.value.length, input.value.length);
       return;
     }
     if (e.key === "Tab") {

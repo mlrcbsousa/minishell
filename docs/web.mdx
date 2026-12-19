@@ -52,6 +52,12 @@ Linux that a PC emulator ([v86](https://github.com/copy/v86), WebAssembly) boots
 browser. It is the closest thing to a container without a server: about 11 MB downloaded
 once, prompt in about 4 seconds. Programs come from busybox.
 
+**Which one opens:** on a computer, [the demo](demo/) opens the real Linux. Phones and
+tablets get the TypeScript port above, which starts instantly and downloads far less;
+its **Real Linux** button switches. **Browser port** on the Linux page goes back to the
+port and remembers that choice (`demo/?port`). Share links always open in the port,
+since they replay into it.
+
 Your files in `/home/guest` are kept between visits. The machine sends a tarball of the
 home directory to the page over a second serial port whenever something changes, the page
 stores it in IndexedDB, and the next boot gets it back. **Wipe files** starts a brand new
