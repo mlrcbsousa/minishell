@@ -45,7 +45,31 @@ for kv in $(cat /proc/cmdline); do case $kv in cols=*) c=${kv#cols=};; rows=*) w
 echo; echo "Linux $(uname -r), emulated in your browser."
 echo "This is the real C minishell."
 echo "Programs: busybox (ls, grep, vi, top...)."
-echo "Nothing leaves your browser."; echo
+echo "Your files stay in this browser, and nothing leaves it."; echo
+# Files that survive a visit: the page keeps /home/guest in IndexedDB and
+# talks to us on the second serial port (ttyS1), in uuencode -m text.
+#   we send HELLO; the page answers NONE or the last saved tarball, then a
+#   line "END" (busybox sed reads one line ahead, so it needs a line after ====);
+#   then, whenever something under /home/guest changes, we send a new tarball.
+s1=/dev/ttyS1
+# Keep ttyS1 open on fd 3 for good: a serial tty nobody holds open drops input.
+if [ -e $s1 ] && exec 3<>$s1 && stty raw -echo <&3 2>/dev/null; then
+  echo HELLO >&3
+  timeout -t 15 sed -n '/^NONE$/q; p; /^====$/q' <&3 > /tmp/restore.uu 2>/dev/null
+  if grep -q '^begin-base64' /tmp/restore.uu && uudecode -o /tmp/home.tgz /tmp/restore.uu && tar xzf /tmp/home.tgz -C /home 2>/dev/null; then
+    echo "Your files from last time are back in /home/guest."
+  fi
+  rm -f /tmp/restore.uu /tmp/home.tgz
+  # Change check: a checksum of the tar (mtimes have 1 s resolution, too coarse).
+  last=$(tar cf - -C /home guest 2>/dev/null | md5sum)
+  ( while sleep 2; do
+      now=$(tar cf - -C /home guest 2>/dev/null | md5sum)
+      if [ "$now" != "$last" ]; then
+        last=$now
+        tar czf - -C /home guest 2>/dev/null | uuencode -m home.tgz >&3
+      fi
+    done ) &
+fi
 cd /home/guest
 export HOME=/home/guest USER=guest PATH=/bin:/sbin TERM=xterm-256color
 while true; do setsid cttyhack /bin/minishell; echo "[minishell exited with $?]"; done

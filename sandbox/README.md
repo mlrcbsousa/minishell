@@ -11,4 +11,10 @@ The page is `/demo/linux/`; nothing runs on a server.
 - `web/build.mjs` copies `out/`, `bios/` and v86's WebAssembly into `web/dist/linux/`
   when `out/` exists. CI runs `build.sh` first (see `.github/workflows/pages.yml`).
 
-Boot to prompt takes about 3.5 s on a laptop.
+Boot to prompt takes about 4 s on a laptop.
+
+Files: `/init` keeps `/home/guest` in sync with the page over `ttyS1` (uuencode -m text).
+It sends `HELLO` at boot and restores what the page answers (or `NONE`), then sends a new
+tarball whenever the tar's checksum changes (checked every 2 s). The page stores it in
+IndexedDB (`minishell-linux`). Busybox `sed` reads one line ahead, so the page ends its
+answer with an extra `END` line.

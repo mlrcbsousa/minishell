@@ -49,8 +49,13 @@ A browser cannot `fork` or `execve`, so two things are simulated:
 
 [Open it](demo/linux/): the **real C minishell**, compiled for i386 and started by a tiny
 Linux that a PC emulator ([v86](https://github.com/copy/v86), WebAssembly) boots in your
-browser. It is the closest thing to a container without a server: a fresh machine per
-visit, about 11 MB downloaded once, prompt in about 4 seconds. Programs come from busybox.
+browser. It is the closest thing to a container without a server: about 11 MB downloaded
+once, prompt in about 4 seconds. Programs come from busybox.
+
+Your files in `/home/guest` are kept between visits. The machine sends a tarball of the
+home directory to the page over a second serial port whenever something changes, the page
+stores it in IndexedDB, and the next boot gets it back. **Wipe files** starts a brand new
+machine; **Restart** power-cycles and keeps your files.
 
 `sandbox/build.sh` builds the kernel and the initrd in an `i386/ubuntu:bionic` container
 (Ubuntu 18.04 is the last release with i386 kernels). CI builds it before the site, and the
