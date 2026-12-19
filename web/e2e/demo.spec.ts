@@ -58,6 +58,7 @@ test("history, completion and Ctrl+C", async ({ page }) => {
   await run(page, "echo first");
   await input.press("ArrowUp");
   await expect(input).toHaveValue("echo first");
+  expect(await input.evaluate((i: HTMLInputElement) => i.selectionStart)).toBe("echo first".length);
   await input.fill("cat fru");
   await input.press("Tab");
   await expect(input).toHaveValue("cat fruits ");
