@@ -12,18 +12,18 @@
 
 #include "libft.h"
 
-static int	format_c(va_list ap)
+static int	format_c(va_list *ap)
 {
-	ft_putchar(va_arg(ap, int));
+	ft_putchar(va_arg(*ap, int));
 	return (1);
 }
 
-static int	format_s(va_list ap)
+static int	format_s(va_list *ap)
 {
 	char	*string;
 	int		length;
 
-	string = va_arg(ap, char *);
+	string = va_arg(*ap, char *);
 	if (!string)
 		string = "(null)";
 	length = ft_strlen(string);
@@ -31,12 +31,12 @@ static int	format_s(va_list ap)
 	return (length);
 }
 
-static int	format_p(va_list ap)
+static int	format_p(va_list *ap)
 {
 	char	*string;
 	int		length;
 
-	string = ft_ultoa_base(va_arg(ap, unsigned long), HEX);
+	string = ft_ultoa_base(va_arg(*ap, unsigned long), HEX);
 	length = ft_strlen(string);
 	if (string && *string)
 		ft_putstr("0x");
@@ -72,7 +72,7 @@ int	ft_printf(const char *string, ...)
 	{
 		if (*string == PRINTF_DELIMITER
 			&& ft_strnchr(PRINTF_FORMATS, *(string + 1)) != -1)
-			length += formatters[ft_strnchr(PRINTF_FORMATS, *(++string))](ap);
+			length += formatters[ft_strnchr(PRINTF_FORMATS, *(++string))](&ap);
 		else
 		{
 			ft_putchar(*string);

@@ -49,16 +49,3 @@ double	ft_atof(char *str)
 	}
 	return (sign * n);
 }
-
-/*
-#include <stdio.h>
-
-int	main(int argc, char *argv[])
-{
-	if (argc == 2)
-		printf("%s: %f\n", argv[1], ft_atof(argv[1]));
-	else
-		printf("Error: requires 1 string arg in the form of a float.\n");
-	return (0);
-}
-*/
