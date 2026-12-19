@@ -26,6 +26,15 @@
 <meta name="author" content="Manuel Sousa">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<script>/* Which demo opens: the real C minishell on emulated Linux on computers, this
+   TypeScript port on phones and tablets (a 4 s boot and a large download there).
+   ?port keeps the port and remembers it; the Real Linux button forgets it.
+   Share links (#run=...) always open here, since they replay into the port. */
+try{var q=new URLSearchParams(location.search),k="minishell.demo",linux=__HAS_LINUX__;
+var desk=matchMedia("(pointer: fine) and (min-width: 900px)").matches;
+if(q.has("port"))localStorage.setItem(k,"port");
+else if(q.has("linux")){localStorage.removeItem(k);if(linux)location.replace("linux/")}
+else if(linux&&desk&&!location.hash&&localStorage.getItem(k)!=="port")location.replace("linux/")}catch(e){}</script>
 <script>/* Theme before first paint, so a saved theme never flashes the default. */try{var t=localStorage.getItem("minishell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
 <meta name="claude:search" content="A terminal in the browser running a small Unix shell ported from C to TypeScript, with a side panel that shows the tokens and syntax tree of each command, example buttons, share link and transcript download.">
@@ -112,7 +121,7 @@
     <button data-save title="Download the transcript">Save</button>
     <button data-reset title="New shell, and put the files back as they were">Reset</button>
     <select data-theme-pick aria-label="Theme" title="Theme (or type: theme NAME)"></select>
-    <a class="btn" href="linux/" title="The real C minishell on Linux, emulated in your browser">Real Linux</a>
+    <a class="btn" href="./?linux" title="The real C minishell on Linux, emulated in your browser">Real Linux</a>
     <a class="btn" href="../">Docs</a>
   </nav>
 </header>

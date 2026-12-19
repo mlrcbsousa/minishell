@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error" && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
   (page as unknown as { errors: string[] }).errors = errors;
-  await page.goto("demo/");
+  await page.goto("demo/?port");
   await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
 });
 test.afterEach(async ({ page }) => { expect((page as unknown as { errors: string[] }).errors).toEqual([]); });

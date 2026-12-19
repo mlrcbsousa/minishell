@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Link previews (WhatsApp, Slack, LinkedIn, X, iMessage, Discord) read these
 // tags. Every public page must have them, with absolute URLs and a 1200×630
 // image that actually loads.
-const pages = ["", "usage/", "architecture/", "web/", "demo/"];
+const pages = ["", "usage/", "architecture/", "web/", "demo/?port"];
 const SITE = (process.env.SITE_URL_CANONICAL ?? "https://mlrcbsousa.github.io/minishell").replace(/\/$/, "");
 
 for (const path of pages)
@@ -32,7 +32,7 @@ for (const path of pages)
     expect(meta.description2, "meta description").toBeTruthy();
     expect(meta.siteName).toContain("manuel.software");
     expect(meta.card).toBe("summary_large_image");
-    expect(meta.url).toBe(`${SITE}/${path}`);
+    expect(meta.url).toBe(`${SITE}/${path.split("?")[0]}`);
     expect(meta.canonical).toBe(meta.url);
     expect(meta.image).toMatch(/^https:\/\//);
     expect([meta.width, meta.height]).toEqual(["1200", "630"]);

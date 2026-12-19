@@ -40,7 +40,8 @@ const html = readFileSync("index.template.html", "utf8")
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
   .replace("__SHA__", sha)
-  .replaceAll("__SITE_URL__", siteUrl);
+  .replaceAll("__SITE_URL__", siteUrl)
+  .replace("__HAS_LINUX__", existsSync("../sandbox/out/bzImage") ? "1" : "0");
 writeFileSync("dist/index.html", html);
 
 // /demo/linux/: the real C minishell on Linux in v86. Needs the image from
