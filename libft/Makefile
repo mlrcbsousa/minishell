@@ -1,4 +1,4 @@
-# libft, vendored by sync.sh. Do not edit files here: change mlrcbsousa/libft,
+# c-stdlib (builds libft.a), vendored by sync.sh. Do not edit files here: change mlrcbsousa/c-stdlib,
 # release it, and run `sh libft/sync.sh <version>`; CI checks the copy matches libft.lock.
 CFLAGS	?= -Wall -Wextra -Werror
 CC		?= cc
