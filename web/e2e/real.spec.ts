@@ -65,18 +65,18 @@ test("a shared link replays on fresh files and never touches yours", async ({ pa
 });
 
 test("the shell's own C sources are there, without the school header", async ({ page }) => {
-  await run(page, "ls projects/minishell/src | wc -l", "grep -c lexer_state projects/minishell/src/lexer.c", "head -n 3 projects/minishell/src/lexer.c");
+  await run(page, "ls projects/unix-shell/src | wc -l", "grep -c lexer_state projects/unix-shell/src/lexer.c", "head -n 3 projects/unix-shell/src/lexer.c");
   await expect(screen(page)).toContainText(/^(2\d|3\d)$/m);
   await expect(screen(page)).toContainText('#include "minishell.h"');
   const all = await page.evaluate(() => JSON.stringify((globalThis as { minishell?: { shell: { fs: { toJSON(): unknown } } } }).minishell!.shell.fs.toJSON()));
-  expect(all).not.toMatch(/student|42\.fr|:::/);
+  expect(all).not.toMatch(/Created: |Updated: |:::/);
 });
 
 test("less opens a coloured viewer, q closes it @mobile", async ({ page }) => {
-  await run(page, "less projects/minishell/src/lexer.c");
+  await run(page, "less projects/unix-shell/src/lexer.c");
   const v = page.locator("#viewer");
   await expect(v).toBeVisible();
-  await expect(v.locator("[data-v-title]")).toHaveText("projects/minishell/src/lexer.c");
+  await expect(v.locator("[data-v-title]")).toHaveText("projects/unix-shell/src/lexer.c");
   await expect(v.locator("[data-v-code] .sy-kw").first()).toBeVisible();
   await expect(v.locator("[data-v-code] .sy-pre").first()).toHaveText('#include "minishell.h"');
   await expect(v.locator("[data-v-gutter]")).toContainText("1\n2\n3");

@@ -1,6 +1,6 @@
 import { expect, test, Page } from "@playwright/test";
 
-// /demo/linux/: the real C minishell on Linux, emulated in WebAssembly.
+// /demo/linux/: the real C shell on Linux, emulated in WebAssembly.
 // Skipped when the site was built without the sandbox image.
 
 type Linux = { text(): string; type(s: string): void };
@@ -18,9 +18,9 @@ test.beforeEach(async ({ page, request }) => {
 });
 test.afterEach(async ({ page }) => { expect((page as unknown as { errors: string[] }).errors ?? []).toEqual([]); });
 
-test("boots Linux into the real C minishell @mobile", async ({ page }) => {
+test("boots Linux into the real C shell @mobile", async ({ page }) => {
   await expect(page.locator("#boot")).toBeHidden();
-  expect(await screen(page)).toContain("This is the real C minishell");
+  expect(await screen(page)).toContain("This is the real C shell (unix-shell)");
   await type(page, "uname -sm");
   await type(page, "cat fruits | sort | uniq -c | sort -rn | head -n 1");
   await expect.poll(() => screen(page), { timeout: 20_000 }).toMatch(/Linux i686/);

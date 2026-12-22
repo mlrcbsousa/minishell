@@ -1,7 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
-const basePath = process.env.DOCS_BASE_PATH ?? "/minishell";
+const basePath = process.env.DOCS_BASE_PATH ?? "/unix-shell";
 
 /** @type {import('next').NextConfig} */
 const config = {

@@ -4,13 +4,13 @@ description: A small Unix shell in C. A lexer, a recursive-descent parser and an
 ---
 
 <Hero
-  label="minishell"
+  label="unix-shell"
   title={<>A Unix shell,<br />token by token.</>}
   lead="A small bash-like shell written in C with readline. Each line goes through a hand-written lexer, a recursive-descent parser that builds a syntax tree, and an executor that forks, wires pipes and redirections, and runs programs found on PATH."
   image="assets/web-demo.png"
   imageAlt="The browser port: a terminal on the left and the tokens and syntax tree of the last line on the right"
   demo="demo/"
-  github="https://github.com/mlrcbsousa/minishell"
+  github="https://github.com/mlrcbsousa/unix-shell"
 />
 
 <Spec items={[["language", "C"], ["line editing", "GNU readline"], ["parser", "recursive descent, BNF grammar"], ["browser port", "TypeScript"]]} />
@@ -22,7 +22,7 @@ description: A small Unix shell in C. A lexer, a recursive-descent parser and an
 
 ```bash
 sudo apt-get install -y gcc make libreadline-dev pkg-config
-git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+git clone https://github.com/mlrcbsousa/unix-shell.git && cd unix-shell
 make run
 ```
 
@@ -31,7 +31,7 @@ make run
 
 ```bash
 brew install readline pkg-config
-git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+git clone https://github.com/mlrcbsousa/unix-shell.git && cd unix-shell
 PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig" make run
 ```
 
@@ -39,7 +39,7 @@ PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig" make run
 <Tab value="Docker">
 
 ```bash
-git clone https://github.com/mlrcbsousa/minishell.git && cd minishell
+git clone https://github.com/mlrcbsousa/unix-shell.git && cd unix-shell
 make docker   # build, run the tests, then open the shell in an Ubuntu container
 ```
 

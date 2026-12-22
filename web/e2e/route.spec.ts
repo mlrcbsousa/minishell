@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Which demo opens: the real C minishell on emulated Linux on computers, the
+// Which demo opens: the real C shell on emulated Linux on computers, the
 // TypeScript port on phones. ?port keeps the port (remembered), the Real Linux
 // button forgets that, and share links (#run=...) always open the port.
 

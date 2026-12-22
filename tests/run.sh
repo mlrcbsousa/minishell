@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Compares minishell with bash on every script in tests/cases/.
+# Compares the shell (./minishell) with bash on every script in tests/cases/.
 # For each case: same stdout and same exit code, run in a fresh temp directory.
-# minishell runs at its interactive prompt in a pseudo-terminal (tests/pty_run.py), the way
+# The shell runs at its interactive prompt in a pseudo-terminal (tests/pty_run.py), the way
 # people use it. A terminal merges stderr into the output, so its error lines
 # ("minishell: ...") and the "exit" line are dropped before comparing; bash's stderr is ignored.
 # MODE=pty (default), stdin (script piped to stdin) or file (script path as argv[1]).

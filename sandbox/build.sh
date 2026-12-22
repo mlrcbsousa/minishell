@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds a tiny i386 Linux that boots straight into the real minishell, for the
+# Builds a tiny i386 Linux that boots straight into the real C shell, for the
 # in-browser PC emulator (v86) at /demo/linux/. Output in sandbox/out/:
 #   bzImage      Ubuntu 18.04 i386 kernel (the last Ubuntu release with i386 kernels)
-#   initrd.gz    busybox + a static minishell built from this repo + /init
+#   initrd.gz    busybox + a static minishell binary built from this repo + /init
 # Runs in an i386 container, so it needs only Docker.
 # Behind a TLS-intercepting proxy: APT_PROXY=http://host:port CA_BUNDLE=/path/ca.crt sh sandbox/build.sh
 set -eu

@@ -98,7 +98,7 @@ const host = (globalThis as { claude?: { use?(n: string): Promise<unknown> } }).
 host?.use?.("downloads").then((d) => { saver = d as Saver | null; }).catch(() => {});
 $("[data-save]").addEventListener("click", () => {
   const blob = new Blob([term.transcript], { type: "text/plain" });
-  const name = `minishell-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
+  const name = `unix-shell-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
   if (saver) { saver.save({ filename: name, data: blob }).catch(() => {}); return; }
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
   document.body.append(a); a.click(); a.remove();
@@ -119,7 +119,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-try]").forEach((b) => b.addE
 
 function banner(previous: number | null) {
   if (previous) term.print(`Last login: ${new Date(previous).toString().slice(0, 24)} on ttys001\n`, "note");
-  term.print("minishell, in your browser. A TypeScript port of a Unix shell written in C.\n", "note");
+  term.print("unix-shell, in your browser. A TypeScript port of a Unix shell written in C.\n", "note");
   term.print(persist
     ? "Type help, or try one of the examples. Your files are saved in this browser; Reset wipes them.\n\n"
     : "This is a shared session: it replays someone's commands on fresh files and is not saved. Open the demo without the link to get back to your own files.\n\n", "note");

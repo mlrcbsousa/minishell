@@ -11,10 +11,11 @@ const sha = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || "unknown";
 const version = git("describe", "--tags", "--always", "--dirty") || sha.slice(0, 7);
 const stamp = { version, sha, built: new Date().toISOString() };
 // Public URL for absolute link-preview URLs (og:image must be absolute).
-const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/minishell").replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/unix-shell").replace(/\/$/, "");
 
-// The shell's own C sources, seeded into ~/projects/minishell. The school
-// header block is dropped; its "Updated:" date becomes the file's mtime.
+// The shell's own C sources, seeded into ~/projects/unix-shell. A banner
+// comment block, if a file has one, is dropped; its "Updated:" date becomes
+// the file's mtime.
 function sources() {
   const out = [];
   const walk = (rel) => {
@@ -44,7 +45,7 @@ const html = readFileSync("index.template.html", "utf8")
   .replace("__HAS_LINUX__", existsSync("../sandbox/out/bzImage") ? "1" : "0");
 writeFileSync("dist/index.html", html);
 
-// /demo/linux/: the real C minishell on Linux in v86. Needs the image from
+// /demo/linux/: the real C shell on Linux in v86. Needs the image from
 // sandbox/build.sh; without it the page is skipped (the port still builds).
 if (existsSync("../sandbox/out/bzImage")) {
   mkdirSync("dist/linux", { recursive: true });

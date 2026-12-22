@@ -11,13 +11,13 @@ apt-get install -y -qq --no-install-recommends gcc libc6-dev make libreadline-de
 cd /tmp && apt-get download -qq "$(apt-cache depends linux-image-generic | awk '/Depends: linux-image-[0-9]/{print $2; exit}')"
 dpkg-deb -x linux-image-*.deb kernel && cp kernel/boot/vmlinuz-* /out/bzImage
 
-# minishell, static, from the repo's sources (same flags as the Makefile).
+# The shell (binary: minishell), static, from the repo's sources (same flags as the Makefile).
 cp -r /src /tmp/ms && cd /tmp/ms && make -s -C libft >/dev/null
 gcc -O2 -std=gnu11 -fcommon -Iinclude -Ilibft/include $(sed -n '/^SRC/,/^$/p' Makefile | tr -d '\\' | sed 's/SRC[^=]*=//') \
   -Llibft -lft -lreadline -ltinfo -static -o /tmp/minishell
 strip /tmp/minishell
 
-# Root file system: busybox applets, minishell as the login shell, a home.
+# Root file system: busybox applets, the shell as the login shell, a home.
 r=/tmp/root && mkdir -p $r/bin $r/sbin $r/etc $r/proc $r/sys $r/dev $r/tmp $r/root $r/home/guest/notes
 cp /bin/busybox $r/bin/ && for a in $(/bin/busybox --list); do [ -e $r/bin/$a ] || ln -s busybox $r/bin/$a; done
 cp /tmp/minishell $r/bin/minishell
@@ -30,7 +30,7 @@ printf 'root:x:0:\nguest:x:1000:\n' > $r/etc/group
 printf 'banana\napple\ncherry\napple\nbanana\napple\ndate\n' > $r/home/guest/fruits
 printf 'write the lexer\nwrite the parser\nhandle signals\npass the evaluation\n' > $r/home/guest/notes/todo.txt
 # The shell's own sources, without the school header block.
-mkdir -p $r/home/guest/projects/minishell && cp -r /src/src /src/include /src/minishell.c /src/Makefile $r/home/guest/projects/minishell/
+mkdir -p $r/home/guest/projects/unix-shell && cp -r /src/src /src/include /src/minishell.c /src/Makefile $r/home/guest/projects/unix-shell/
 for f in $(find $r/home/guest/projects -type f); do
   awk 'NR==1 && /^(\/\*|#) \*+/ {skip=1; next} skip && /^(\/\*|#) \*+/ {skip=0; getline; if ($0 != "") print; next} !skip' "$f" > "$f.t" && mv "$f.t" "$f"
 done
@@ -43,7 +43,7 @@ hostname sandbox
 for kv in $(cat /proc/cmdline); do case $kv in cols=*) c=${kv#cols=};; rows=*) w=${kv#rows=};; esac; done
 [ -n "${c:-}" ] && stty -F /dev/console cols "$c" rows "${w:-24}" 2>/dev/null
 echo; echo "Linux $(uname -r), emulated in your browser."
-echo "This is the real C minishell."
+echo "This is the real C shell (unix-shell)."
 echo "Programs: busybox (ls, grep, vi, top...)."
 echo "Your files stay in this browser, and nothing leaves it."; echo
 # Files that survive a visit: the page keeps /home/guest in IndexedDB and

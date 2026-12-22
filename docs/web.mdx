@@ -1,6 +1,6 @@
 ---
 title: Browser version
-description: minishell ported to TypeScript. The same lexer, parser and executor running in the browser, with a live view of the tokens and syntax tree.
+description: unix-shell ported to TypeScript. The same lexer, parser and executor running in the browser, with a live view of the tokens and syntax tree.
 ---
 
 [Open it](demo/): a terminal on the left, and on wide screens a **Parse view** that shows
@@ -30,8 +30,8 @@ A browser cannot `fork` or `execve`, so two things are simulated:
 
 - **Your files stay.** Files, the working directory, exported variables and history are
   saved after every command. The banner shows your last login.
-- **Real things to read.** `~/projects/minishell` holds the shell's own C sources, so
-  `grep -n lexer_state projects/minishell/src/lexer.c` searches the code you are running.
+- **Real things to read.** `~/projects/unix-shell` holds the shell's own C sources, so
+  `grep -n lexer_state projects/unix-shell/src/lexer.c` searches the code you are running.
   There are dotfiles, `/etc` files and a log, with real dates in `ls -l`.
 - **Viewer and editor.** `less FILE` (or `view`) opens a viewer with line numbers and
   syntax colours for C, shell scripts, Makefiles and Markdown. **Edit**, or `edit FILE`,
@@ -47,7 +47,7 @@ A browser cannot `fork` or `execve`, so two things are simulated:
 
 ## Real Linux, in the browser
 
-[Open it](demo/linux/): the **real C minishell**, compiled for i386 and started by a tiny
+[Open it](demo/linux/): the **real C shell**, compiled for i386 and started by a tiny
 Linux that a PC emulator ([v86](https://github.com/copy/v86), WebAssembly) boots in your
 browser. It is the closest thing to a container without a server: about 11 MB downloaded
 once, prompt in about 4 seconds. Programs come from busybox.

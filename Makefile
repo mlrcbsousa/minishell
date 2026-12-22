@@ -1,15 +1,3 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: msousa <msousa@student.42.fr>              +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2021/10/29 15:00:20 by msousa            #+#    #+#              #
-#    Updated: 2022/03/12 16:56:37 by msousa           ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
 CFLAGS	= -Wall -Wextra -Werror `pkg-config readline --cflags`
 LINKS		= -Llibft -lft `pkg-config readline --libs`
 CC			= gcc
@@ -68,15 +56,12 @@ test:			${NAME}  ## compare with bash: at the prompt (pty), piped stdin, script 
 					MODE=file ./tests/run.sh ./${NAME}
 					./tests/noninteractive.sh ./${NAME}
 
-style:		## norminette
-					-norminette src minishell.c include libft/src libft/include
-
 check:		## list TODOs
 					-cat minishell.c src/*/* | grep TODO
 
 docker:		## build, test and open the shell with only Docker installed
-					docker build -t minishell .
-					docker run --rm -it minishell
+					docker build -t unix-shell .
+					docker run --rm -it unix-shell
 
 web:			## browser version (web/dist)
 					cd web && npm ci && npm run build
@@ -91,7 +76,7 @@ docs-serve:	web  ## live-reload docs at http://localhost:3000
 e2e:			docs  ## Playwright on the built site (SITE_URL=... for the live one)
 					cd web && npx playwright test
 
-libft-sync:	## vendor libft release V (make libft-sync V=2.1.0); never edit libft/ by hand
+libft-sync:	## vendor c-stdlib release V (make libft-sync V=2.1.0); never edit libft/ by hand
 					sh libft/sync.sh ${V}
 
 help:			## list targets
@@ -112,4 +97,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus run test style check docker web docs docs-serve e2e libft-sync help debug
+.PHONY : 	all clean fclean re bonus run test check docker web docs docs-serve e2e libft-sync help debug

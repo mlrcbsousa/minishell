@@ -1,4 +1,4 @@
-# Build and try minishell with only Docker installed: `make docker`.
+# Build and try the shell with only Docker installed: `make docker`.
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends gcc make libc6-dev libreadline-dev pkg-config python3 \
     && rm -rf /var/lib/apt/lists/*
