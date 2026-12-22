@@ -1,6 +1,6 @@
 # unix-shell
 
-A small Unix shell in C: a hand-written lexer, a recursive-descent parser that builds a syntax tree, and an executor with pipes, redirections, heredocs, quoting, environment variables and builtins. The binary it builds is `./minishell`.
+A small Unix shell in C: a hand-written lexer, a recursive-descent parser that builds a syntax tree, and an executor with pipes, redirections, heredocs, quoting, environment variables and builtins. The binary it builds is `./unix-shell`.
 
 > Personal learning project, written with [josantos](https://github.com/J0Santos), about how a shell turns a line of text into running processes.
 
@@ -47,7 +47,7 @@ The grammar, the parser and the executor are explained in the [architecture docs
 ## Layout
 
 ```
-minishell.c         read-eval loop
+unix_shell.c         read-eval loop
 src/lexer*.c        state-machine lexer and expansion
 src/parser*.c       recursive-descent parser, src/astree.c syntax tree
 src/execute*.c      pipelines and redirections, src/run*.c fork + execve

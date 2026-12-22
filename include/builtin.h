@@ -1,7 +1,7 @@
 #ifndef BUILTIN_H
 # define BUILTIN_H
 
-# include "minishell.h"
+# include "unix_shell.h"
 
 typedef struct s_bin_def	t_bin_def;
 typedef struct s_command	t_command;

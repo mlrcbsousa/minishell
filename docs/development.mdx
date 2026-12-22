@@ -7,7 +7,7 @@ description: Build, test and document unix-shell. Make targets, the bash-compari
 
 | Target | What it does |
 |--------|--------------|
-| `make` | build `./minishell` (and the vendored c-stdlib in `libft/`) |
+| `make` | build `./unix-shell` (and the vendored c-stdlib in `libft/`) |
 | `make libft-sync V=x.y.z` | update the vendored [c-stdlib](https://github.com/mlrcbsousa/c-stdlib), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make run` | build and start the shell |
 | `make test` | compare the shell with bash on every script in `tests/cases/` |
@@ -21,22 +21,22 @@ description: Build, test and document unix-shell. Make targets, the bash-compari
 ## Tests
 
 `tests/run.sh` runs each `tests/cases/*.sh` in a fresh temporary directory, once with bash
-and once with `./minishell`, and compares standard output and the exit code. `MODE` picks how
+and once with `./unix-shell`, and compares standard output and the exit code. `MODE` picks how
 the shell gets the script:
 
 | `MODE` | How |
 |--------|-----|
 | `pty` (default) | typed line by line at the interactive prompt in a pseudo-terminal (`tests/pty_run.py`), the way people use it |
 | `stdin` | piped to standard input |
-| `file` | passed as a script: `./minishell case.sh` |
+| `file` | passed as a script: `./unix-shell case.sh` |
 
 ```bash
 make test                                 # all three modes + tests/noninteractive.sh
-MODE=stdin tests/run.sh ./minishell pipes # one case, one mode
+MODE=stdin tests/run.sh ./unix-shell pipes # one case, one mode
 ```
 
 A terminal merges stderr into the output, so the shell's own error lines
-(`minishell: ...`) and the `exit` line are left out of the comparison. To add a test,
+(`unix-shell: ...`) and the `exit` line are left out of the comparison. To add a test,
 add a script to `tests/cases/`: bash is the reference.
 
 ## CI

@@ -17,8 +17,8 @@ export function seed(programs: string[]): Fs {
     ["/etc/motd", "2022-03-12T09:00:00Z", L("Welcome to unix-shell, running in your browser.", "Your files are saved in this browser. Reset wipes them.")],
     ["/etc/hostname", "2022-02-01T10:00:00Z", L("unix-shell")],
     ["/etc/os-release", "2022-02-01T10:00:00Z", L('NAME="unix-shell"', 'PRETTY_NAME="unix-shell (browser edition)"', "ID=unix-shell", 'VERSION="1.0"', 'HOME_URL="https://mlrcbsousa.github.io/unix-shell/"')],
-    ["/etc/passwd", "2022-02-01T10:00:00Z", L("root:x:0:0:root:/root:/bin/minishell", "guest:x:1000:1000:Guest:/home/guest:/bin/minishell")],
-    ["/etc/shells", "2022-02-01T10:00:00Z", L("/bin/minishell")],
+    ["/etc/passwd", "2022-02-01T10:00:00Z", L("root:x:0:0:root:/root:/bin/unix-shell", "guest:x:1000:1000:Guest:/home/guest:/bin/unix-shell")],
+    ["/etc/shells", "2022-02-01T10:00:00Z", L("/bin/unix-shell")],
     ["/var/log/unix-shell.log", "2022-03-12T16:58:02Z", L("[2022-03-12 16:57:10] build ok: cc -Wall -Wextra -Werror", "[2022-03-12 16:57:41] style check: OK", "[2022-03-12 16:58:02] tests: 214 passed, 0 failed")],
     ["/home/guest/README.md", "2022-03-12T17:02:11Z", L(
       "# Welcome",
@@ -46,14 +46,14 @@ export function seed(programs: string[]): Fs {
       "<simple command> ::= <cmd path> <token list>",
     )],
     ["/home/guest/scripts/hello.sh", "2022-03-05T19:00:00Z", L(
-      "#!/bin/minishell",
+      "#!/bin/unix-shell",
       "# A script: each line runs in a child shell that shares the files.",
       'echo "hello, $USER"',
       "echo \"you are in $PWD\"",
       "ls $HOME/notes | wc -l",
     ), true],
     ["/home/guest/scripts/wordcount.sh", "2022-03-06T10:12:00Z", L(
-      "#!/bin/minishell",
+      "#!/bin/unix-shell",
       "# Count the words in the C sources, most common first.",
       "cat $HOME/projects/unix-shell/src/lexer.c | tr ' ' '\\n' | grep -v '^$' | sort | uniq -c | sort -rn | head -n 8",
     ), true],

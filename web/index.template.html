@@ -30,12 +30,12 @@
    TypeScript port on phones and tablets (a 4 s boot and a large download there).
    ?port keeps the port and remembers it; the Real Linux button forgets it.
    Share links (#run=...) always open here, since they replay into the port. */
-try{var q=new URLSearchParams(location.search),k="minishell.demo",linux=__HAS_LINUX__;
+try{var q=new URLSearchParams(location.search),k="unix-shell.demo",linux=__HAS_LINUX__;
 var desk=matchMedia("(pointer: fine) and (min-width: 900px)").matches;
 if(q.has("port"))localStorage.setItem(k,"port");
 else if(q.has("linux")){localStorage.removeItem(k);if(linux)location.replace("linux/")}
 else if(linux&&desk&&!location.hash&&localStorage.getItem(k)!=="port")location.replace("linux/")}catch(e){}</script>
-<script>/* Theme before first paint, so a saved theme never flashes the default. */try{var t=localStorage.getItem("minishell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Theme before first paint, so a saved theme never flashes the default. */try{var t=localStorage.getItem("unix-shell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
 <meta name="claude:search" content="A terminal in the browser running a small Unix shell ported from C to TypeScript, with a side panel that shows the tokens and syntax tree of each command, example buttons, share link and transcript download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">

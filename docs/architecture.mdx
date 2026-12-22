@@ -3,7 +3,7 @@ title: Architecture
 description: How unix-shell turns a line into running processes. A state-machine lexer, a recursive-descent parser that builds a syntax tree, and a fork and execve executor.
 ---
 
-Every line read by readline goes through four steps in `app_loop` (`minishell.c`):
+Every line read by readline goes through four steps in `app_loop` (`unix_shell.c`):
 
 ```mermaid
 flowchart LR

@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 void	ft_free_string_arrays(char **array)
 {
@@ -62,7 +62,7 @@ t_bool	is_valid_identifier(char *str)
 
 void	print_errno(char *cmd, char *input)
 {
-	ft_putstr_fd("minishell: ", STDERR_FILENO);
+	ft_putstr_fd("unix-shell: ", STDERR_FILENO);
 	ft_putstr_fd(cmd, STDERR_FILENO);
 	ft_putstr_fd(": ", STDERR_FILENO);
 	if (input)
@@ -75,7 +75,7 @@ void	print_errno(char *cmd, char *input)
 
 void	print_error(char *cmd, char *input, char *msg)
 {
-	ft_putstr_fd("minishell: ", STDERR_FILENO);
+	ft_putstr_fd("unix-shell: ", STDERR_FILENO);
 	ft_putstr_fd(cmd, STDERR_FILENO);
 	ft_putstr_fd(": ", STDERR_FILENO);
 	if (input)

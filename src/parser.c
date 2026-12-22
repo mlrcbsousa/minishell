@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 int	parse(t_stack *analysed, t_astree **astree)
 {
@@ -10,7 +10,7 @@ int	parse(t_stack *analysed, t_astree **astree)
 	*astree = command_line(&parser);
 	if (parser.current_token && parser.current_token->type)
 	{
-		ft_putstr_fd("minishell: ", STDERR_FILENO);
+		ft_putstr_fd("unix-shell: ", STDERR_FILENO);
 		ft_putstr_fd("syntax error near unexpected token `", STDERR_FILENO);
 		ft_putstr_fd(parser.current_token->data, STDERR_FILENO);
 		ft_putendl_fd("'", STDERR_FILENO);

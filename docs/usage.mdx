@@ -3,8 +3,8 @@ title: Usage
 description: What unix-shell supports, from quoting and variables to pipes, redirections, heredocs, builtins, signals and exit codes.
 ---
 
-Start it with `./minishell` (or `make run`). It shows a `~$` prompt with readline
-editing and history. Pass a file to run it as a script: `./minishell script.sh`.
+Start it with `./unix-shell` (or `make run`). It shows a `~$` prompt with readline
+editing and history. Pass a file to run it as a script: `./unix-shell script.sh`.
 
 ## Commands and PATH
 
@@ -14,10 +14,10 @@ the shell itself.
 
 | Case | Message | `$?` |
 |------|---------|------|
-| Not found on `PATH` | `minishell: foo: command not found` | 127 |
-| Path that does not exist | `minishell: ./foo: No such file or directory` | 127 |
-| Not executable | `minishell: ./foo: Permission denied` | 126 |
-| Syntax error | ``minishell: syntax error near unexpected token `|'`` | 258 |
+| Not found on `PATH` | `unix-shell: foo: command not found` | 127 |
+| Path that does not exist | `unix-shell: ./foo: No such file or directory` | 127 |
+| Not executable | `unix-shell: ./foo: Permission denied` | 126 |
+| Syntax error | ``unix-shell: syntax error near unexpected token `|'`` | 258 |
 
 ## Quoting and expansion
 

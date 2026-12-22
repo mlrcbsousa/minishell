@@ -2,7 +2,7 @@
 // "system" follows the OS light/dark setting. The pick is kept in localStorage
 // and applied by an inline script before first paint.
 export const THEMES = ["system", "light", "dark", "solarized", "phosphor", "amber", "contrast"] as const;
-const KEY = "minishell.theme";
+const KEY = "unix-shell.theme";
 
 export function currentTheme(): string { return document.documentElement.dataset.theme ?? "system"; }
 

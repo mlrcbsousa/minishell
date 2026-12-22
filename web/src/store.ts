@@ -6,8 +6,8 @@ import { Fs, Saved } from "./fs";
 
 export interface Session { v: 1; fs: Saved; cwd: string; env: [string, string][]; history: string[]; status: number; lastLogin: number; }
 
-const KEY = "minishell.session.v1";
-const DB = "minishell", STORE = "kv";
+const KEY = "unix-shell.session.v1";
+const DB = "unix-shell", STORE = "kv";
 
 function db(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

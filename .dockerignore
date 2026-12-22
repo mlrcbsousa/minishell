@@ -6,4 +6,4 @@ website/out
 site
 *.o
 *.a
-minishell
+unix-shell

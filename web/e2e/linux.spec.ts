@@ -37,7 +37,7 @@ test("heredocs, exit status and a fresh shell after exit", async ({ page }) => {
   await type(page, "echo status=$?");
   await expect.poll(() => screen(page), { timeout: 20_000 }).toMatch(/hi guest[\s\S]*status=[12]/);
   await type(page, "exit 3");
-  await expect.poll(() => screen(page), { timeout: 20_000 }).toContain("[minishell exited with 3]");
+  await expect.poll(() => screen(page), { timeout: 20_000 }).toContain("[unix-shell exited with 3]");
 });
 
 test("files in /home/guest survive a reload, Wipe files starts fresh @mobile", async ({ page }) => {

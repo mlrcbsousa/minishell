@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 int	lexical_type(char c)
 {

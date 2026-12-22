@@ -53,7 +53,7 @@ dkms.conf
 
 .DS_Store
 .vscode/
-minishell
+unix-shell
 *mysh*
 *.pdf
 

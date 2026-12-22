@@ -1,10 +1,10 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 static void	check_invalid_identifier(char *identifier)
 {
 	if (is_valid_identifier(identifier))
 		return ;
-	ft_putstr_fd("minishell: export: `", STDERR_FILENO);
+	ft_putstr_fd("unix-shell: export: `", STDERR_FILENO);
 	ft_putstr_fd(identifier, STDERR_FILENO);
 	ft_putstr_fd("': not a valid identifier\n", STDERR_FILENO);
 }

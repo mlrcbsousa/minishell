@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 t_status	g_status;
 
@@ -76,7 +76,7 @@ static void	app_interactive(t_app *self)
 	}
 }
 
-/* Non-tty stdin is read as a script, so `cmd | minishell` works */
+/* Non-tty stdin is read as a script, so `cmd | unix-shell` works */
 int	main(int argc, char *argv[], char *env[])
 {
 	t_app	self;

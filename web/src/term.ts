@@ -109,7 +109,7 @@ export class Terminal {
     try { p = this.shell.prepare(line); }
     catch (e) {
       const msg = (e as Error).message;
-      this.print(`minishell: ${msg}\n`, "err");
+      this.print(`unix-shell: ${msg}\n`, "err");
       this.shell.state.status = 258; // the C parser returns 258 on a syntax error
       this.events.onParsed?.(line, null, msg);
       return;
@@ -125,7 +125,7 @@ export class Terminal {
     if (r.err) this.print(r.err, "err");
     if (r.exit !== undefined) {
       this.exited = true;
-      this.print(`[minishell exited with status ${r.exit}. Press Enter to start a new one.]\n`, "note");
+      this.print(`[unix-shell exited with status ${r.exit}. Press Enter to start a new one.]\n`, "note");
       this.setPrompt("");
     }
   }

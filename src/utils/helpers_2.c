@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 void	free_memory(t_app *self, t_command *command)
 {

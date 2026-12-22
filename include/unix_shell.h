@@ -1,5 +1,5 @@
-#ifndef MINISHELL_H
-# define MINISHELL_H
+#ifndef UNIX_SHELL_H
+# define UNIX_SHELL_H
 
 # include <stdio.h>
 # include <stdlib.h>
