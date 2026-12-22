@@ -20,7 +20,7 @@ function showParse(line: string, p: Prepared | null, error?: string) {
     s.title = t.type === "word" ? "word (after expansion and quote removal)" : `operator ${t.type}`;
     return s;
   }));
-  treeEl.textContent = error ? `minishell: ${error}` : render(p?.tree ?? null);
+  treeEl.textContent = error ? `unix-shell: ${error}` : render(p?.tree ?? null);
   treeEl.classList.toggle("err", !!error);
 }
 
@@ -145,4 +145,4 @@ async function start() {
   input.focus();
 }
 void start();
-(globalThis as { minishell?: unknown }).minishell = term; // for tests and the console
+(globalThis as { unixShell?: unknown }).unixShell = term; // for tests and the console

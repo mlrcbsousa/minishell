@@ -2,7 +2,7 @@
 """Run a script through the shell's interactive prompt in a pseudo-terminal.
 
 Sends one line at a time, waits for the next prompt, and prints what the
-commands wrote. Usage: pty_run.py ./minishell case.sh   (exit code = shell's)
+commands wrote. Usage: pty_run.py ./unix-shell case.sh   (exit code = shell's)
 """
 import os, pty, re, select, sys, time
 

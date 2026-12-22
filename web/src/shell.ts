@@ -31,7 +31,7 @@ export class Shell {
     this.state = {
       cwd: "/home/guest",
       status: 0,
-      env: new Map([["USER", "guest"], ["HOME", "/home/guest"], ["PATH", "/bin"], ["PWD", "/home/guest"], ["SHLVL", "1"], ["SHELL", "/bin/minishell"], ["LANG", "en_US.UTF-8"]]),
+      env: new Map([["USER", "guest"], ["HOME", "/home/guest"], ["PATH", "/bin"], ["PWD", "/home/guest"], ["SHLVL", "1"], ["SHELL", "/bin/unix-shell"], ["LANG", "en_US.UTF-8"]]),
     };
   }
 
@@ -105,12 +105,12 @@ export class Shell {
           outFile = { path, append: true };
         }
       } catch (e) {
-        return { out: "", err: `minishell: ${r.target}: ${(e as Error).message}\n`, code: 1 };
+        return { out: "", err: `unix-shell: ${r.target}: ${(e as Error).message}\n`, code: 1 };
       }
     }
     const r = this.spawn(cmd.path, cmd.args, input, state, last && !outFile);
     if (outFile) {
-      try { this.fs.write(outFile.path, r.out, true); } catch (e) { return { out: "", err: `minishell: ${outFile.path}: ${(e as Error).message}\n`, code: 1 }; }
+      try { this.fs.write(outFile.path, r.out, true); } catch (e) { return { out: "", err: `unix-shell: ${outFile.path}: ${(e as Error).message}\n`, code: 1 }; }
       return { ...r, out: "" };
     }
     return r;
@@ -122,19 +122,19 @@ export class Shell {
     const exec = (file: string) => {
       const e = this.fs.get(file);
       if (!e) return null;
-      if (e.kind === "dir") return { out: "", err: `minishell: ${path}: is a directory\n`, code: 126 };
-      if (!e.exec) return { out: "", err: `minishell: ${path}: Permission denied\n`, code: 126 };
+      if (e.kind === "dir") return { out: "", err: `unix-shell: ${path}: is a directory\n`, code: 126 };
+      if (!e.exec) return { out: "", err: `unix-shell: ${path}: Permission denied\n`, code: 126 };
       if (e.data.startsWith("#!")) return this.script(e.data, stdin, state);
-      if (!PROGRAMS[e.data]) return { out: "", err: `minishell: ${path}: cannot execute binary file\n`, code: 126 };
+      if (!PROGRAMS[e.data]) return { out: "", err: `unix-shell: ${path}: cannot execute binary file\n`, code: 126 };
       return PROGRAMS[e.data](args, stdin, ctx);
     };
-    if (path.includes("/")) return exec(normalize(state.cwd, path)) ?? { out: "", err: `minishell: ${path}: No such file or directory\n`, code: 127 };
+    if (path.includes("/")) return exec(normalize(state.cwd, path)) ?? { out: "", err: `unix-shell: ${path}: No such file or directory\n`, code: 127 };
     // binary_paths.c: try each PATH entry in order.
     for (const dir of (state.env.get("PATH") ?? "").split(":").filter(Boolean)) {
       const r = exec(normalize(state.cwd, `${dir}/${path}`));
       if (r) return r;
     }
-    return { out: "", err: `minishell: ${path}: command not found\n`, code: 127 };
+    return { out: "", err: `unix-shell: ${path}: command not found\n`, code: 127 };
   }
 
   private builtin(name: Builtin, args: string[], state: State): Result & { exit?: number } {
@@ -147,11 +147,11 @@ export class Shell {
       }
       case "cd": {
         const target = args[0] ?? env.get("HOME");
-        if (target === undefined) return { out: "", err: "minishell: cd: HOME not set\n", code: 1 };
+        if (target === undefined) return { out: "", err: "unix-shell: cd: HOME not set\n", code: 1 };
         const path = normalize(state.cwd, target);
         const e = this.fs.get(path);
-        if (!e) return { out: "", err: `minishell: cd: ${target}: No such file or directory\n`, code: 1 };
-        if (e.kind !== "dir") return { out: "", err: `minishell: cd: ${target}: Not a directory\n`, code: 1 };
+        if (!e) return { out: "", err: `unix-shell: cd: ${target}: No such file or directory\n`, code: 1 };
+        if (e.kind !== "dir") return { out: "", err: `unix-shell: cd: ${target}: Not a directory\n`, code: 1 };
         env.set("OLDPWD", state.cwd);
         state.cwd = path;
         env.set("PWD", path);
@@ -164,7 +164,7 @@ export class Shell {
         let err = "", code = 0;
         for (const a of args) {
           const [k, ...v] = a.split("=");
-          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) { err += `minishell: export: \`${a}': not a valid identifier\n`; code = 1; }
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) { err += `unix-shell: export: \`${a}': not a valid identifier\n`; code = 1; }
           else if (v.length) env.set(k, v.join("="));
         }
         return { out: "", err, code };
@@ -172,14 +172,14 @@ export class Shell {
       case "unset": {
         let err = "", code = 0;
         for (const a of args) {
-          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(a)) { err += `minishell: unset: \`${a}': not a valid identifier\n`; code = 1; }
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(a)) { err += `unix-shell: unset: \`${a}': not a valid identifier\n`; code = 1; }
           else env.delete(a);
         }
         return { out: "", err, code };
       }
       case "exit": {
-        if (args[0] !== undefined && !/^[+-]?\d+$/.test(args[0])) return { out: "", err: `exit\nminishell: exit: ${args[0]}: numeric argument required\n`, code: 255, exit: 255 };
-        if (args.length > 1) return { out: "", err: "exit\nminishell: exit: too many arguments\n", code: 1 };
+        if (args[0] !== undefined && !/^[+-]?\d+$/.test(args[0])) return { out: "", err: `exit\nunix-shell: exit: ${args[0]}: numeric argument required\n`, code: 255, exit: 255 };
+        if (args.length > 1) return { out: "", err: "exit\nunix-shell: exit: too many arguments\n", code: 1 };
         const code = args[0] === undefined ? state.status : ((Number(args[0]) % 256) + 256) % 256;
         return { out: "", err: "exit\n", code, exit: code };
       }
@@ -187,14 +187,14 @@ export class Shell {
   }
 
   /**
-   * Run a #! script, as execve would start a new minishell on it: a child
+   * Run a #! script, as execve would start a new unix-shell on it: a child
    * shell with a copy of the environment and the same files. Each line runs
    * in turn; stdin goes to the first command that reads it. Heredocs are not
    * supported inside scripts.
    */
   private depth = 0;
   private script(text: string, stdin: string, state: State): Result {
-    if (this.depth > 8) return { out: "", err: "minishell: script nesting too deep\n", code: 126 };
+    if (this.depth > 8) return { out: "", err: "unix-shell: script nesting too deep\n", code: 126 };
     const child = Object.create(Shell.prototype) as Shell;
     child.fs = this.fs;
     child.depth = this.depth + 1;
@@ -205,12 +205,12 @@ export class Shell {
       if (!line.trim() || line.trimStart().startsWith("#")) continue;
       try {
         const p = child.prepare(line);
-        if (p.heredocs.length) { err += "minishell: here-documents are not supported in scripts\n"; child.state.status = 1; continue; }
+        if (p.heredocs.length) { err += "unix-shell: here-documents are not supported in scripts\n"; child.state.status = 1; continue; }
         const r = child.execute(p, [], input, false);
         if (p.tree) input = "";
         out += r.out; err += r.err;
         if (r.exit !== undefined) return { out, err, code: r.exit };
-      } catch (e) { err += `minishell: ${(e as Error).message}\n`; child.state.status = 2; }
+      } catch (e) { err += `unix-shell: ${(e as Error).message}\n`; child.state.status = 2; }
     }
     return { out, err, code: child.state.status };
   }

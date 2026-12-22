@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 char	**get_binary_paths(t_env *env)
 {

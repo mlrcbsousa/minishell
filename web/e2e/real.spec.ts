@@ -67,8 +67,8 @@ test("a shared link replays on fresh files and never touches yours", async ({ pa
 test("the shell's own C sources are there, without the school header", async ({ page }) => {
   await run(page, "ls projects/unix-shell/src | wc -l", "grep -c lexer_state projects/unix-shell/src/lexer.c", "head -n 3 projects/unix-shell/src/lexer.c");
   await expect(screen(page)).toContainText(/^(2\d|3\d)$/m);
-  await expect(screen(page)).toContainText('#include "minishell.h"');
-  const all = await page.evaluate(() => JSON.stringify((globalThis as { minishell?: { shell: { fs: { toJSON(): unknown } } } }).minishell!.shell.fs.toJSON()));
+  await expect(screen(page)).toContainText('#include "unix_shell.h"');
+  const all = await page.evaluate(() => JSON.stringify((globalThis as { unixShell?: { shell: { fs: { toJSON(): unknown } } } }).unixShell!.shell.fs.toJSON()));
   expect(all).not.toMatch(/Created: |Updated: |:::/);
 });
 
@@ -78,7 +78,7 @@ test("less opens a coloured viewer, q closes it @mobile", async ({ page }) => {
   await expect(v).toBeVisible();
   await expect(v.locator("[data-v-title]")).toHaveText("projects/unix-shell/src/lexer.c");
   await expect(v.locator("[data-v-code] .sy-kw").first()).toBeVisible();
-  await expect(v.locator("[data-v-code] .sy-pre").first()).toHaveText('#include "minishell.h"');
+  await expect(v.locator("[data-v-code] .sy-pre").first()).toHaveText('#include "unix_shell.h"');
   await expect(v.locator("[data-v-gutter]")).toContainText("1\n2\n3");
   const box = await v.boundingBox(), vp = page.viewportSize()!;
   if (vp.width < 700) expect(box!.width).toBeGreaterThanOrEqual(vp.width - 1);
@@ -111,8 +111,8 @@ test("edit writes a file, and it survives a reload", async ({ page }) => {
 test("scripts run with chmod +x, like a real shell", async ({ page }) => {
   await run(page, "./scripts/hello.sh");
   await expect(screen(page)).toContainText("hello, guest");
-  await run(page, "printf '#!/bin/minishell\\necho from a script\\n' > s.sh", "./s.sh");
-  await expect(screen(page)).toContainText("minishell: ./s.sh: Permission denied");
+  await run(page, "printf '#!/bin/unix-shell\\necho from a script\\n' > s.sh", "./s.sh");
+  await expect(screen(page)).toContainText("unix-shell: ./s.sh: Permission denied");
   await run(page, "chmod +x s.sh", "./s.sh", "echo $?");
   await expect(screen(page)).toContainText(/^from a script$/m);
   await run(page, "ls -l s.sh", "cp s.sh t.sh", "mv t.sh u.sh", "ls");
@@ -135,7 +135,7 @@ test("the prompt colours commands as you type, output has ls colours", async ({ 
   await run(page, "ls scripts");
   await expect(screen(page).locator(".a-green", { hasText: "hello.sh" })).toBeVisible();
   await run(page, "ls | cat");
-  expect(await page.evaluate(() => (globalThis as { minishell?: { transcript: string } }).minishell!.transcript)).not.toContain("\x1b");
+  expect(await page.evaluate(() => (globalThis as { unixShell?: { transcript: string } }).unixShell!.transcript)).not.toContain("\x1b");
 });
 
 const lum = (hex: string) => {

@@ -6,4 +6,4 @@ WORKDIR /src
 COPY . .
 RUN make fclean >/dev/null && make -j"$(nproc)"
 # Run the bash-comparison tests, then hand over an interactive shell.
-CMD ["sh", "-c", "make test; exec ./minishell"]
+CMD ["sh", "-c", "make test; exec ./unix-shell"]

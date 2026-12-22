@@ -1,7 +1,7 @@
 #ifndef PARSER_H
 # define PARSER_H
 
-# include "minishell.h"
+# include "unix_shell.h"
 
 typedef struct s_parser	t_parser;
 typedef struct s_astree	t_astree;

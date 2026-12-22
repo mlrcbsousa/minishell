@@ -1,4 +1,4 @@
-#include "minishell.h"
+#include "unix_shell.h"
 
 int	script_read(int fd, t_app *self)
 {
@@ -42,7 +42,7 @@ int	script_open(char *filename, t_app *self)
 }
 
 /* Heredoc lines come from the same place as commands: the prompt or the
-** script, so `minishell < script` and `minishell script` work too */
+** script, so `unix-shell < script` and `unix-shell script` work too */
 static char	*heredoc_read_line(t_app *self)
 {
 	char	*line;

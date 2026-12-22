@@ -8,7 +8,7 @@ import { FitAddon } from "@xterm/addon-fit";
 // /home/guest is kept in IndexedDB between visits: the guest sends a tarball
 // (uuencode -m text) on the second serial port whenever its files change,
 // and gets the last one back at boot. See sandbox/inside.sh.
-const DB = "minishell-linux", STORE = "kv", KEY = "home.v1";
+const DB = "unix-shell-linux", STORE = "kv", KEY = "home.v1";
 function idb<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(DB, 1);

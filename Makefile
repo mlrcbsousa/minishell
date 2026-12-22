@@ -4,7 +4,7 @@ CC			= gcc
 RM			= rm -f
 INC			= -Iinclude -Ilibft/include
 OBJ			= ${SRC:.c=.o}
-SRC			= minishell.c \
+SRC			= unix_shell.c \
 					src/token.c \
 					src/lexer.c \
 					src/lexer_1.c \
@@ -34,7 +34,7 @@ SRC			= minishell.c \
 					src/script.c \
 					src/redirect.c
 
-NAME		= minishell
+NAME		= unix-shell
 
 ${NAME}:	${OBJ}
 					${MAKE} -C libft
@@ -57,7 +57,7 @@ test:			${NAME}  ## compare with bash: at the prompt (pty), piped stdin, script 
 					./tests/noninteractive.sh ./${NAME}
 
 check:		## list TODOs
-					-cat minishell.c src/*/* | grep TODO
+					-cat unix_shell.c src/*/* | grep TODO
 
 docker:		## build, test and open the shell with only Docker installed
 					docker build -t unix-shell .

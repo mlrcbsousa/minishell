@@ -38,7 +38,7 @@ test("pipes, redirections and heredocs", async ({ page }) => {
 test("quotes, variables and exit status", async ({ page }) => {
   await run(page, "export X=42", `echo '$X' "$X" a"b"'c'`, "nosuchcmd", "echo $?");
   await expect(screen(page)).toContainText("$X 42 abc");
-  await expect(screen(page)).toContainText("minishell: nosuchcmd: command not found");
+  await expect(screen(page)).toContainText("unix-shell: nosuchcmd: command not found");
   await expect(screen(page)).toContainText(/^127$/m);
 });
 
