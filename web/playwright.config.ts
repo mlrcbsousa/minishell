@@ -1,12 +1,12 @@
 // Regression tests for the docs site and the browser demo.
 // - Locally and on PRs: serves ../site (built by `make docs`) on :8000 under
-//   the same base path as GitHub Pages (/minishell/), so links are tested as deployed.
-// - After a deploy: SITE_URL=https://mlrcbsousa.github.io/minishell/ tests the live site,
+//   the same base path as GitHub Pages (/unix-shell/), so links are tested as deployed.
+// - After a deploy: SITE_URL=https://mlrcbsousa.github.io/unix-shell/ tests the live site,
 //   and EXPECT_SHA makes it check that the live build is the deployed commit.
 import { defineConfig, devices } from "@playwright/test";
 
 const live = process.env.SITE_URL;
-const base = (process.env.DOCS_BASE_PATH ?? "/minishell").replace(/\/$/, "");
+const base = (process.env.DOCS_BASE_PATH ?? "/unix-shell").replace(/\/$/, "");
 export default defineConfig({
   testDir: "e2e",
   timeout: 30_000,

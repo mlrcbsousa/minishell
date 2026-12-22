@@ -1,29 +1,28 @@
 ---
 title: Development
-description: Build, test and document minishell. Make targets, the bash-comparison test suite, CI and the docs site.
+description: Build, test and document unix-shell. Make targets, the bash-comparison test suite, CI and the docs site.
 ---
 
 ## Make targets
 
 | Target | What it does |
 |--------|--------------|
-| `make` | build `./minishell` (and `libft`) |
-| `make libft-sync V=x.y.z` | update the vendored [libft](https://github.com/mlrcbsousa/libft), pinned in `libft.lock`; never edit `libft/` by hand |
+| `make` | build `./minishell` (and the vendored c-stdlib in `libft/`) |
+| `make libft-sync V=x.y.z` | update the vendored [c-stdlib](https://github.com/mlrcbsousa/c-stdlib), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make run` | build and start the shell |
-| `make test` | compare minishell with bash on every script in `tests/cases/` |
+| `make test` | compare the shell with bash on every script in `tests/cases/` |
 | `make docker` | build in Ubuntu, run the tests, then open the shell |
 | `make web` | build the browser version into `web/dist/` |
 | `make docs` | build the docs site into `site/`, with the demo at `/demo/` |
 | `make docs-serve` | docs with live reload on http://localhost:3000 |
 | `make e2e` | Playwright tests against the built site |
-| `make style` | norminette |
 | `make help` | list the targets |
 
 ## Tests
 
 `tests/run.sh` runs each `tests/cases/*.sh` in a fresh temporary directory, once with bash
-and once with minishell, and compares standard output and the exit code. `MODE` picks how
-minishell gets the script:
+and once with `./minishell`, and compares standard output and the exit code. `MODE` picks how
+the shell gets the script:
 
 | `MODE` | How |
 |--------|-----|
@@ -36,13 +35,13 @@ make test                                 # all three modes + tests/noninteracti
 MODE=stdin tests/run.sh ./minishell pipes # one case, one mode
 ```
 
-A terminal merges stderr into the output, so minishell's own error lines
+A terminal merges stderr into the output, so the shell's own error lines
 (`minishell: ...`) and the `exit` line are left out of the comparison. To add a test,
 add a script to `tests/cases/`: bash is the reference.
 
 ## CI
 
-- `.github/workflows/test.yml`: build, norminette and `make test` on every push and pull request.
+- `.github/workflows/test.yml`: build and `make test` on every push and pull request.
 - `.github/workflows/pages.yml`: build the docs and the browser version, run Playwright on
   the built site, deploy `main` to GitHub Pages, then run Playwright again on the live site
   and check that it serves the deployed commit.

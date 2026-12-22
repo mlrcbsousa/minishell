@@ -1,11 +1,11 @@
 # Linux sandbox
 
-A tiny i386 Linux that boots straight into the real C minishell inside
+A tiny i386 Linux that boots straight into the real C shell inside
 [v86](https://github.com/copy/v86), a PC emulator compiled to WebAssembly.
 The page is `/demo/linux/`; nothing runs on a server.
 
 - `build.sh` builds `out/bzImage` (Ubuntu 18.04 i386 kernel) and `out/initrd.gz`
-  (busybox, a static minishell from this repo, `/init`) in an `i386/ubuntu:bionic` container.
+  (busybox, a static `minishell` binary from this repo, `/init`) in an `i386/ubuntu:bionic` container.
 - `bios/` holds SeaBIOS and the VGA BIOS from the v86 repository (LGPL v3),
   committed so builds do not depend on a moving branch.
 - `web/build.mjs` copies `out/`, `bios/` and v86's WebAssembly into `web/dist/linux/`

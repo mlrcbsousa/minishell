@@ -1,4 +1,4 @@
 {
-  "title": "minishell",
+  "title": "unix-shell",
   "pages": ["index", "usage", "architecture", "web", "development"]
 }

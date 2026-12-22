@@ -1,5 +1,5 @@
 // /demo/linux/: a PC emulated in WebAssembly (v86) boots a tiny Linux whose
-// init starts the real C minishell on the serial port. xterm.js is the
+// init starts the real C shell on the serial port. xterm.js is the
 // terminal. Everything is static files; nothing runs on a server.
 import { V86 } from "v86";
 import { Terminal } from "@xterm/xterm";

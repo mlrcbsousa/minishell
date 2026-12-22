@@ -1,7 +1,7 @@
 [
   {
     "out": "../docs/assets/og.jpg",
-    "path": "minishell",
+    "path": "unix-shell",
     "title": [
       "A Unix shell,",
       "token by token."
@@ -12,9 +12,9 @@
   },
   {
     "out": "../docs/assets/og-demo.jpg",
-    "path": "minishell/demo",
+    "path": "unix-shell/demo",
     "title": [
-      "minishell in",
+      "unix-shell in",
       "the browser."
     ],
     "meta": "Pipes, redirections, heredocs \u00b7 TypeScript port",

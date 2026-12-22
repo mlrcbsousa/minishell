@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: How minishell turns a line into running processes. A state-machine lexer, a recursive-descent parser that builds a syntax tree, and a fork and execve executor.
+description: How unix-shell turns a line into running processes. A state-machine lexer, a recursive-descent parser that builds a syntax tree, and a fork and execve executor.
 ---
 
 Every line read by readline goes through four steps in `app_loop` (`minishell.c`):
@@ -89,6 +89,6 @@ signal handlers can tell "at the prompt" from "a command is running".
 
 ## Testing against bash
 
-`make test` runs every script in `tests/cases/` with bash and with minishell and compares
+`make test` runs every script in `tests/cases/` with bash and with this shell and compares
 the output and exit code, three ways: typed at the prompt, piped to stdin, and as a script
 file. See [Development](/development/#tests).

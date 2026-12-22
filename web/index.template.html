@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>minishell in the browser</title>
+<title>unix-shell in the browser</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <meta name="version" content="__VERSION__" data-sha="__SHA__">
 <meta name="description" content="A small Unix shell, ported from C to TypeScript. Pipes, redirections, heredocs, quoting and variables, with a live view of the tokens and the syntax tree.">
 <link rel="canonical" href="__SITE_URL__/demo/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="minishell · manuel.software">
+<meta property="og:site_name" content="unix-shell · manuel.software">
 <meta property="og:url" content="__SITE_URL__/demo/">
-<meta property="og:title" content="minishell in the browser">
+<meta property="og:title" content="unix-shell in the browser">
 <meta property="og:description" content="Type into a Unix shell written in C, ported to TypeScript. See every line become tokens and a syntax tree.">
 <meta property="og:image" content="__SITE_URL__/demo/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="minishell in the browser: a terminal with a pipeline and its syntax tree">
+<meta property="og:image:alt" content="unix-shell in the browser: a terminal with a pipeline and its syntax tree">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="minishell in the browser">
+<meta name="twitter:title" content="unix-shell in the browser">
 <meta name="twitter:description" content="A Unix shell written in C, ported to TypeScript. Pipes, redirections, heredocs and a live syntax tree.">
 <meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
 <meta name="author" content="Manuel Sousa">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
-<script>/* Which demo opens: the real C minishell on emulated Linux on computers, this
+<script>/* Which demo opens: the real C shell on emulated Linux on computers, this
    TypeScript port on phones and tablets (a 4 s boot and a large download there).
    ?port keeps the port and remembers it; the Real Linux button forgets it.
    Share links (#run=...) always open here, since they replay into the port. */
@@ -114,14 +114,14 @@ else if(linux&&desk&&!location.hash&&localStorage.getItem(k)!=="port")location.r
 </head>
 <body>
 <header>
-  <span class="mark"><b>~/&gt;</b> minishell <span class="path">~/demo</span></span>
+  <span class="mark"><b>~/&gt;</b> unix-shell <span class="path">~/demo</span></span>
   <nav aria-label="Terminal">
     <button data-parse title="Show the tokens and syntax tree of each line">Parse view</button>
     <button data-share title="Copy a link that replays your commands">Share</button>
     <button data-save title="Download the transcript">Save</button>
     <button data-reset title="New shell, and put the files back as they were">Reset</button>
     <select data-theme-pick aria-label="Theme" title="Theme (or type: theme NAME)"></select>
-    <a class="btn" href="./?linux" title="The real C minishell on Linux, emulated in your browser">Real Linux</a>
+    <a class="btn" href="./?linux" title="The real C shell on Linux, emulated in your browser">Real Linux</a>
     <a class="btn" href="../">Docs</a>
   </nav>
 </header>
@@ -142,13 +142,13 @@ else if(linux&&desk&&!location.hash&&localStorage.getItem(k)!=="port")location.r
       <button data-try="echo $?">echo $?</button>
       <button data-try="ls | wc -l >> count.txt">ls | wc -l &gt;&gt; count.txt</button>
       <button data-try="tree projects">tree projects</button>
-      <button data-try="less projects/minishell/src/lexer.c">less projects/minishell/src/lexer.c</button>
+      <button data-try="less projects/unix-shell/src/lexer.c">less projects/unix-shell/src/lexer.c</button>
       <button data-try="./scripts/hello.sh">./scripts/hello.sh</button>
       <button data-try="theme list">theme list</button>
     </div>
   </aside>
 </main>
-<footer><span data-status></span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/minishell">source</a></span></footer>
+<footer><span data-status></span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/unix-shell">source</a></span></footer>
 <div data-note role="status" hidden></div>
 <dialog id="viewer" aria-label="File viewer">
   <header><span data-v-title></span><span data-v-info></span>

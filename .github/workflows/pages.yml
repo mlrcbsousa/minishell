@@ -39,7 +39,7 @@ jobs:
           cache-dependency-path: |
             web/package-lock.json
             website/package-lock.json
-      - name: Build the Linux sandbox (real minishell in v86, /demo/linux/)
+      - name: Build the Linux sandbox (the real C shell in v86, /demo/linux/)
         run: sh sandbox/build.sh
       - name: Build docs + demo into site/
         env:

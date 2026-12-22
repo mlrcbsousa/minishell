@@ -14,12 +14,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libreadline-dev pkg-config
-          pip install norminette
       - name: libft matches libft.lock
         run: sh libft/sync.sh --check
       - name: Build
         run: make
-      - name: Style
-        run: norminette src minishell.c include
       - name: Test
         run: make test
