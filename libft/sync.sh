@@ -11,7 +11,7 @@
 set -eu
 DIR=${LIBFT_DIR:-libft}
 LOCK=${LIBFT_LOCK:-libft.lock}
-REPO=${LIBFT_REPO:-mlrcbsousa/c-stdlib}
+REPO=${LIBFT_REPO:-manuel-software/c-stdlib}
 
 tree_hash() { # stable hash of the vendored files (names and contents)
 	(cd "$DIR" && find . -type f ! -name '*.o' ! -name '*.a' ! -path './obj/*' | LC_ALL=C sort | while read -r f; do
